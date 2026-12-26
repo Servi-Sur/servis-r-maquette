@@ -1,15 +1,10 @@
 import { Devise, LigneDocument } from '../../socle/evenements';
 import { Horodatage } from '../../socle/temps';
+export { formatMontant } from '../../socle/referentiel/montant';
 import { Devis, Facture, ParametresPro, StatutDevis } from '../modeles';
 
 export function totalLignes(lignes: readonly LigneDocument[]): number {
   return Math.round(lignes.reduce((s, l) => s + l.quantite * l.prixUnitaire, 0) * 100) / 100;
-}
-
-export function formatMontant(montant: number, devise: Devise): string {
-  const decimales = devise === 'USD' ? 2 : 0;
-  const texte = montant.toLocaleString('fr-FR', { minimumFractionDigits: decimales, maximumFractionDigits: decimales }).replace(/\u202f|\u00a0/g, ' ');
-  return `${texte} ${devise === 'USD' ? 'USD' : 'FC'}`;
 }
 
 /**

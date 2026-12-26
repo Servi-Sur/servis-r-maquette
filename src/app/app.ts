@@ -1,9 +1,24 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { BarreDemo } from './demo/barre/barre-demo.component';
+import { VisitePanneau } from './demo/visite/visite.component';
+import { RetoursComponent } from './socle/ui/retours.component';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  template: '<router-outlet />',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [RouterOutlet, BarreDemo, VisitePanneau, RetoursComponent],
+  template: `
+    <a class="lien-evitement" href="#contenu" (click)="allerAuContenu($event)">Aller au contenu</a>
+    <app-barre-demo />
+    <div id="contenu" tabindex="-1"><router-outlet /></div>
+    <app-visite />
+    <app-retours />
+  `,
 })
-export class App {}
+export class App {
+  protected allerAuContenu(e: Event): void {
+    e.preventDefault();
+    document.getElementById('contenu')?.focus();
+  }
+}

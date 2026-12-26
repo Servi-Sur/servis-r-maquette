@@ -1,0 +1,110 @@
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { Icone } from '../../socle/ui/icone.component';
+import { DateFrPipe, MontantPipe } from '../../socle/ui/pipes';
+import { Retours } from '../../socle/ui/retours.service';
+import { totalLignes } from '../regles/documents';
+import { Crm } from '../services/crm.service';
+import { StatutDevisComponent } from '../ui/statuts.component';
+
+/** FP8 : devis et factures du professionnel, avec l'immatriculation facultative (R14). */
+@Component({
+  selector: 'app-documents',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, RouterLink, Icone, DateFrPipe, MontantPipe, StatutDevisComponent],
+  template: `
+    <div class="pile">
+      <div class="titre-page">
+        <h1>Devis et factures</h1>
+        <a class="btn btn-primaire" routerLink="/espace-pro/devis/nouveau"><app-icone nom="plus" />Nouveau devis</a>
+      </div>
+      <div class="onglets" role="tablist">
+        <button type="button" role="tab" [attr.aria-selected]="onglet() === 'devis'" (click)="choisir('devis')">Devis ({{ crm.devis().length }})</button>
+        <button type="button" role="tab" [attr.aria-selected]="onglet() === 'factures'" (click)="choisir('factures')">Factures ({{ crm.factures().length }})</button>
+      </div>
+
+      @if (onglet() === 'devis') {
+        <div class="filtres rangee" role="group" aria-label="Filtrer par statut">
+          @for (f of filtres; track f.code) {
+            <button type="button" class="btn petit" [class.btn-primaire]="filtre() === f.code" [class.btn-neutre]="filtre() !== f.code" [attr.aria-pressed]="filtre() === f.code" (click)="filtre.set(f.code)">{{ f.libelle }}</button>
+          }
+        </div>
+        @if (devis().length === 0) { <p class="vide">Aucun devis.</p> }
+        <div class="tableau-conteneur">
+          <table class="tableau">
+            <thead><tr><th>Numéro</th><th>Client</th><th>Objet</th><th class="droite">Total</th><th>Statut</th></tr></thead>
+            <tbody>
+              @for (d of devis(); track d.id) {
+                <tr>
+                  <td><a [routerLink]="['/espace-pro/devis', d.id]">{{ d.numero }}</a><br /><span class="petit discret">{{ d.creeLe | dateFr: 'court' }}</span></td>
+                  <td>{{ crm.nomFiche(d.ficheId) }}</td>
+                  <td>{{ d.objet }}</td>
+                  <td class="droite nombre">{{ total(d.lignes) | montant: d.devise }}</td>
+                  <td><app-statut-devis [devis]="d" /></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        @if (crm.factures().length === 0) { <p class="vide">Aucune facture. Une facture naît d'un devis accepté.</p> }
+        <div class="tableau-conteneur">
+          <table class="tableau">
+            <thead><tr><th>Numéro</th><th>Client</th><th>Émise le</th><th class="droite">Montant</th><th>Encaissement</th></tr></thead>
+            <tbody>
+              @for (f of crm.factures(); track f.id) {
+                <tr>
+                  <td><a [routerLink]="['/espace-pro/factures', f.id]">{{ f.numero }}</a></td>
+                  <td>{{ f.client.nom }}</td>
+                  <td>{{ f.emiseLe | dateFr: 'court' }}</td>
+                  <td class="droite nombre">{{ f.total | montant: f.devise }}</td>
+                  <td><span class="pastille" [class.ton-vert]="f.encaisseLe" [class.ton-ocre]="!f.encaisseLe"><app-icone [nom]="f.encaisseLe ? 'check' : 'sablier'" [taille]="14" />{{ f.encaisseLe ? 'Encaissée le ' + (f.encaisseLe | dateFr: 'court') : 'À encaisser' }}</span></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <details class="carte">
+        <summary class="gras">Mentions sur mes documents</summary>
+        <form class="pile-petite" style="margin-top:8px" (ngSubmit)="enregistrerImmat()">
+          <div class="champ">
+            <label for="immat">Numéro d'immatriculation (facultatif)</label>
+            <span class="aide">RCCM ou numéro d'entreprenant. La plupart des indépendants n'en ont pas : vos devis et factures restent valables sans.</span>
+            <input id="immat" name="immat" type="text" [(ngModel)]="immat" />
+          </div>
+          <button type="submit" class="btn">Enregistrer</button>
+        </form>
+      </details>
+    </div>
+  `,
+})
+export class DocumentsPage {
+  protected readonly crm = inject(Crm);
+  private readonly retours = inject(Retours);
+  private readonly router = inject(Router);
+  readonly ongletParam = input<string | undefined>(undefined, { alias: 'onglet' });
+  protected readonly onglet = computed(() => (this.ongletParam() === 'factures' ? 'factures' : 'devis'));
+  protected readonly filtre = signal<string>('');
+  protected readonly filtres = [
+    { code: '', libelle: 'Tous' },
+    { code: 'brouillon', libelle: 'Brouillons' },
+    { code: 'envoye', libelle: 'Sans réponse' },
+    { code: 'accepte', libelle: 'Acceptés' },
+    { code: 'refuse', libelle: 'Refusés' },
+  ];
+  protected readonly devis = computed(() => this.crm.devis().filter((d) => !this.filtre() || d.statut === this.filtre()));
+  protected readonly total = totalLignes;
+  protected immat = this.crm.parametres().immatriculation ?? '';
+
+  protected choisir(o: 'devis' | 'factures'): void {
+    this.router.navigate([], { queryParams: { onglet: o === 'factures' ? 'factures' : null } });
+  }
+
+  protected enregistrerImmat(): void {
+    this.crm.modifierImmatriculation(this.immat);
+    this.retours.afficher(this.immat.trim() ? 'Immatriculation enregistrée : elle figurera sur vos prochaines factures.' : 'Aucune immatriculation : vos documents restent valables.');
+  }
+}

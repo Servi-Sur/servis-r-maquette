@@ -1,4 +1,4 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { BusEvenements } from '../../socle/bus.service';
 import { Communication } from '../../socle/communication.service';
 import { Comptes } from '../../socle/comptes.service';
@@ -66,7 +66,7 @@ export class Crm {
   readonly parametres = computed(() => this.parametresDe(this.proId() ?? ''));
 
   /** Dernière intégration d'une demande acceptée, pour l'afficher visiblement (FP13). */
-  derniereIntegration: (ResultatIntegration & { demandeId: string }) | null = null;
+  readonly derniereIntegration = signal<(ResultatIntegration & { demandeId: string }) | null>(null);
 
   constructor() {
     this.reseau.enregistrer<ChargeAjoutClient>(ACTION_AJOUT_CLIENT, (c) => this.creerFicheManuelle(c));
@@ -111,7 +111,7 @@ export class Crm {
       return res.etat;
     });
     if (res.issue !== 'deja_traitee') {
-      this.derniereIntegration = { ...res, demandeId: e.demandeId };
+      this.derniereIntegration.set({ ...res, demandeId: e.demandeId });
       const texte =
         res.issue === 'creee'
           ? `Fiche client créée pour ${res.fiche.nom} et rendez-vous ajouté au ${formatDateHeure(res.rendezVous.date)}.`

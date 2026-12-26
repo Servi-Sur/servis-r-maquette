@@ -1,0 +1,29 @@
+import { Routes } from '@angular/router';
+import { exigerRole } from '../socle/garde-role';
+
+/** Écrans publics et client de la marketplace. */
+export const ROUTES_MARKETPLACE_PUBLIQUES: Routes = [
+  { path: '', pathMatch: 'full', title: 'Accueil', loadComponent: () => import('./pages/accueil.page').then((m) => m.AccueilPage) },
+  { path: 'recherche', title: 'Résultats', loadComponent: () => import('./pages/resultats.page').then((m) => m.ResultatsPage) },
+  { path: 'professionnels/:id', title: 'Fiche du professionnel', loadComponent: () => import('./pages/fiche-pro.page').then((m) => m.FicheProPage) },
+  { path: 'demande/:proId', title: 'Demande de prestation', canActivate: [exigerRole('client')], loadComponent: () => import('./pages/demande.page').then((m) => m.DemandePage) },
+  { path: 'mes-demandes', title: 'Mes demandes', canActivate: [exigerRole('client')], loadComponent: () => import('./pages/mes-demandes.page').then((m) => m.MesDemandesPage) },
+  { path: 'mes-demandes/:id', title: 'Suivi de la demande', canActivate: [exigerRole('client')], loadComponent: () => import('./pages/demande-client.page').then((m) => m.DemandeClientPage) },
+  { path: 'mes-documents', title: 'Mes devis et factures', canActivate: [exigerRole('client')], loadComponent: () => import('./pages/mes-documents.page').then((m) => m.MesDocumentsPage) },
+];
+
+/** Écrans marketplace de l'espace professionnel. */
+export const ROUTES_MARKETPLACE_PRO: Routes = [
+  { path: 'fiche', title: 'Ma fiche', loadComponent: () => import('./pages/pro-fiche.page').then((m) => m.ProFichePage) },
+  { path: 'verification', title: 'Vérification', loadComponent: () => import('./pages/pro-verification.page').then((m) => m.ProVerificationPage) },
+  { path: 'avis', title: 'Mes avis', loadComponent: () => import('./pages/pro-avis.page').then((m) => m.ProAvisPage) },
+];
+
+/** Vérification et modération. */
+export const ROUTES_ADMIN: Routes = [
+  { path: '', pathMatch: 'full', title: 'Dossiers à vérifier', loadComponent: () => import('./pages/admin-dossiers.page').then((m) => m.AdminDossiersPage) },
+  { path: 'dossiers/:id', title: 'Dossier', loadComponent: () => import('./pages/admin-dossiers.page').then((m) => m.AdminDossiersPage) },
+  { path: 'signalements', title: 'Signalements', loadComponent: () => import('./pages/admin-signalements.page').then((m) => m.AdminSignalementsPage) },
+  { path: 'signalements/:id', title: 'Signalement', loadComponent: () => import('./pages/admin-signalements.page').then((m) => m.AdminSignalementsPage) },
+  { path: 'doublons', title: 'Doublons', loadComponent: () => import('./pages/admin-doublons.page').then((m) => m.AdminDoublonsPage) },
+];
