@@ -69,7 +69,7 @@ import { StatutDevisComponent } from '../ui/statuts.component';
               }
               @if (d.statut !== 'brouillon') {
                 <a class="btn btn-neutre" [routerLink]="['/espace-pro/documents/devis', d.id, 'apercu']"><app-icone nom="imprimer" />Aperçu et PDF</a>
-                <button type="button" class="btn btn-neutre" (click)="partager()"><app-icone nom="partager" />Partager par WhatsApp</button>
+                <a class="btn btn-neutre" [routerLink]="['/espace-pro/partage', 'devis', id()]" data-test="partager-whatsapp"><app-icone nom="partager" />Partager sur WhatsApp</a>
               }
             </section>
           </div>
@@ -92,12 +92,17 @@ export class DevisDetailPage {
     const avecCompte = !!this.fiche()?.clientCompteId;
     const ok = await this.retours.confirmer({
       titre: 'Envoyer ce devis ?',
-      message: avecCompte ? 'Le client le reçoit dans son espace et peut l\'accepter. Le devis ne sera plus modifiable.' : 'Le devis est partagé par WhatsApp (simulé). Il ne sera plus modifiable.',
+      message: avecCompte ? 'Le client le reçoit dans son espace et peut l\'accepter. Le devis ne sera plus modifiable.' : 'Le client n\'a pas de compte : vous allez ensuite le partager sur WhatsApp. Le devis ne sera plus modifiable.',
       confirmer: 'Envoyer',
     });
     if (!ok) return;
     const err = this.crm.envoyerDevis(this.id());
-    this.retours.afficher(err ?? 'Devis envoyé.', err ? 'erreur' : 'succes');
+    if (err) {
+      this.retours.afficher(err, 'erreur');
+      return;
+    }
+    if (avecCompte) this.retours.afficher('Devis envoyé dans l\'espace du client.');
+    else void this.router.navigate(['/espace-pro/partage', 'devis', this.id()]);
   }
 
   protected async declarer(accepte: boolean): Promise<void> {
@@ -128,8 +133,4 @@ export class DevisDetailPage {
     this.router.navigate(['/espace-pro/factures', r.facture.id]);
   }
 
-  protected partager(): void {
-    const err = this.crm.partagerWhatsApp('devis', this.id());
-    this.retours.afficher(err ?? 'Partage WhatsApp simulé : le message est dans la boîte d\'envoi.', err ? 'erreur' : 'info');
-  }
 }

@@ -12,5 +12,11 @@ export const ROUTES_CRM: Routes = [
   { path: 'devis/:id/modifier', title: 'Modifier le devis', loadComponent: () => import('./pages/devis-form.page').then((m) => m.DevisFormPage) },
   { path: 'factures/:id', title: 'Facture', loadComponent: () => import('./pages/facture-detail.page').then((m) => m.FactureDetailPage) },
   { path: 'documents/:type/:id/apercu', title: 'Aperçu imprimable', loadComponent: () => import('./pages/apercu.page').then((m) => m.ApercuPage) },
+  { path: 'partage/:type/:id', title: 'Partager sur WhatsApp', loadComponent: () => import('./pages/partage-whatsapp.page').then((m) => m.PartageWhatsappPage) },
   { path: 'revenus', title: 'Revenus', loadComponent: () => import('./pages/revenus.page').then((m) => m.RevenusPage) },
 ];
+
+/** R15 : vue publique d'un document partagé, lisible sans compte. */
+export const ROUTE_DOCUMENT_PUBLIC: Routes[number] = {
+  path: 'document/:jeton', title: 'Document partagé', loadComponent: () => import('./pages/document-public.page').then((m) => m.DocumentPublicPage),
+};

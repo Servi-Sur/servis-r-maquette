@@ -1,4 +1,3 @@
-import { Compte } from '../../socle/socle.modeles';
 import { Avis, Prestation, ProfilPro } from '../modeles';
 
 export interface Reputation {

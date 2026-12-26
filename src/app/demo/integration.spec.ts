@@ -268,3 +268,33 @@ describe('Store et jeu de démo', () => {
     expect(a).toEqual({ note: 4.7, nbAvis: 6, nbConfirmees: 7 });
   });
 });
+
+describe('Partage WhatsApp par lien temporaire (R15)', () => {
+  beforeEach(() => localStorage.clear());
+
+  it('lien créé une fois, message envoyé, lecture sans compte, expiration, refus pour un autre professionnel', async () => {
+    const s = await demarrer();
+    s.comptes.connecter(ID_PRO_B);
+    expect(s.crm.preparerPartage('devis', 'devis-a01', 'https://x/', 'x')).toMatchObject({ ok: false });
+
+    s.comptes.connecter(ID_PRO_A);
+    const p = s.crm.preparerPartage('devis', 'devis-a01', 'https://x/', 'x');
+    expect(p.ok).toBe(true);
+    if (!p.ok) return;
+    expect(p.url).toBe(`https://x/#/document/${p.lien.jeton}`);
+    expect(p.message).toContain('D-2026-0001');
+    expect(Object.values(p.apercu).join(' ')).not.toMatch(/USD|216|Tantine/);
+    const encore = s.crm.preparerPartage('devis', 'devis-a01', 'https://x/', 'x');
+    expect(encore.ok && encore.lien.jeton).toBe(p.lien.jeton);
+
+    expect(s.crm.envoyerPartage('devis', 'devis-a01', p.message)).toBeNull();
+    expect(s.socle.etat().boiteEnvoi[0]).toMatchObject({ canal: 'whatsapp', corps: p.message });
+
+    s.comptes.connecter(null);
+    expect(s.crm.lirePartage(p.lien.jeton).statut).toBe('valide');
+    expect(s.crm.lirePartage('inconnu').statut).toBe('inconnu');
+    expect(s.crm.lirePartage('exp1r3d3m0aa').statut).toBe('expire');
+    s.horloge.avancerJours(8);
+    expect(s.crm.lirePartage(p.lien.jeton).statut).toBe('expire');
+  });
+});

@@ -7,7 +7,7 @@ import { integrerDemandeAcceptee, verifierAjoutManuel } from './fiches';
 import { rappelsDus, semaine } from './planning';
 import { revenusParMois, totauxParDevise } from './revenus';
 
-const vide = (): EtatCrm => ({ fiches: [], rendezVous: [], devis: [], factures: [], parametres: [] });
+const vide = (): EtatCrm => ({ fiches: [], rendezVous: [], devis: [], factures: [], parametres: [], liensPartage: [] });
 let compteur = 0;
 const id = (p: string) => `${p}-${++compteur}`;
 const acceptee = (demandeId: string, pro: string, telephone = '+243000000002'): EvenementDe<'DemandeAcceptee'> => ({

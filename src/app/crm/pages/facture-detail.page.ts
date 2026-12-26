@@ -49,7 +49,7 @@ import { Crm } from '../services/crm.service';
                 <button type="button" class="btn btn-primaire" (click)="encaisser(f)" data-test="encaisser"><app-icone nom="argent" />Déclarer l'encaissement</button>
               }
               <a class="btn btn-neutre" [routerLink]="['/espace-pro/documents/facture', f.id, 'apercu']"><app-icone nom="imprimer" />Aperçu et PDF</a>
-              <button type="button" class="btn btn-neutre" (click)="partager()"><app-icone nom="partager" />Partager par WhatsApp</button>
+              <a class="btn btn-neutre" [routerLink]="['/espace-pro/partage', 'facture', id()]" data-test="partager-whatsapp"><app-icone nom="partager" />Partager sur WhatsApp</a>
             </section>
             <p class="aide">Le client vous paie directement (espèces ou mobile money). Servisûr ne manipule pas d'argent : vous déclarez l'encaissement.</p>
           </div>
@@ -79,8 +79,4 @@ export class FactureDetailPage {
     this.retours.afficher(err ?? 'Encaissement déclaré. Il apparaît dans vos revenus.', err ? 'erreur' : 'succes');
   }
 
-  protected partager(): void {
-    const err = this.crm.partagerWhatsApp('facture', this.id());
-    this.retours.afficher(err ?? 'Partage WhatsApp simulé : le message est dans la boîte d\'envoi.', err ? 'erreur' : 'info');
-  }
 }

@@ -9,7 +9,9 @@ import { formatTelephone, normaliserTelephone } from '../../socle/referentiel/te
 import { Reseau, Resultat } from '../../socle/reseau.service';
 import { formatDateHeure, heureDe } from '../../socle/temps';
 import { EtatCrmService } from '../etat-crm';
-import { Devis, EtatCrm, Facture, FicheClient, ParametresPro, RendezVous } from '../modeles';
+import { Devis, EtatCrm, Facture, FicheClient, LienPartage, ParametresPro, RendezVous } from '../modeles';
+import { ApercuLien, apercuLien, lienReutilisable, lienValide, messagePrerempli, nouveauLien } from '../regles/partage';
+import { VueDocument, vueDevis, vueFacture } from '../regles/vue-document';
 import { Acces, filtrerPourPro, lirePourPro } from '../regles/acces';
 import { devisModifiable, devisPeutPasser, devisVersFacture, encaisser, formatMontant, prochainNumero, totalLignes, verifierLignes } from '../regles/documents';
 import { integrerDemandeAcceptee, ResultatIntegration, verifierAjoutManuel } from '../regles/fiches';
@@ -306,7 +308,7 @@ export class Crm {
     return null;
   }
 
-  /** Envoie le devis : au client qui a un compte (espace client), sinon il est partagé par WhatsApp (simulé). */
+  /** Envoie le devis : dans l'espace du client qui a un compte ; sinon le professionnel le partage sur WhatsApp (R15). */
   envoyerDevis(id: string, proCompteId = this.proId()): string | null {
     const d = this.etat().devis.find((x) => x.id === id);
     if (!d || d.proCompteId !== proCompteId) return 'Accès refusé.';
@@ -318,9 +320,8 @@ export class Crm {
     if (fiche?.clientCompteId) {
       this.bus.publier({ type: 'DevisEnvoye', document: this.versDocument({ ...d, statut: 'envoye', envoyeLe: maintenant }, fiche.clientCompteId) });
       this.com.notifier(fiche.clientCompteId, `${pro?.nom} vous a envoyé le devis ${d.numero}.`, '/mes-documents');
-    } else if (fiche) {
-      this.partagerWhatsApp('devis', id, proCompteId);
     }
+    // Client hors plateforme : le professionnel le partage lui-même sur WhatsApp (R15).
     return null;
   }
 
@@ -402,21 +403,68 @@ export class Crm {
   }
 
   /** Partage WhatsApp simulé : le message est déposé dans la boîte d'envoi de la démo. */
-  partagerWhatsApp(type: 'devis' | 'facture', id: string, proCompteId = this.proId()): string | null {
-    const doc = type === 'devis' ? this.etat().devis.find((x) => x.id === id) : this.etat().factures.find((x) => x.id === id);
-    if (!doc || doc.proCompteId !== proCompteId) return 'Accès refusé.';
+  /**
+   * R15 : prépare le partage WhatsApp d'un document du professionnel connecté. Crée un lien temporaire
+   * (ou réutilise celui qui est encore valide) et le message prérempli, que le professionnel relit.
+   */
+  preparerPartage(type: 'devis' | 'facture', id: string, adresseBase: string, domaine: string):
+    | { ok: true; lien: LienPartage; url: string; message: string; apercu: ApercuLien; client: { nom: string; telephone: string }; numero: string }
+    | { ok: false; raison: string } {
+    const acces = type === 'devis' ? this.unDevis(id) : this.uneFacture(id);
+    if (acces.statut !== 'ok') return { ok: false, raison: acces.statut === 'refuse' ? 'Accès refusé.' : 'Document introuvable.' };
+    const doc = acces.valeur;
     const fiche = this.etat().fiches.find((f) => f.id === doc.ficheId);
     const pro = this.comptes.parId(doc.proCompteId);
+    const maintenant = this.horloge.maintenant();
+    let lien = lienReutilisable(this.etat().liensPartage, type, id, maintenant);
+    if (!lien) {
+      const nouveau = nouveauLien(type, id, doc.proCompteId, maintenant, this.crm.id('lien'));
+      this.crm.modifier((e) => ({ ...e, liensPartage: [nouveau, ...e.liensPartage] }));
+      lien = nouveau;
+    }
+    const url = `${adresseBase}#/document/${lien.jeton}`;
     const total = 'total' in doc ? doc.total : totalLignes(doc.lignes);
+    const client = { nom: fiche?.nom ?? '', telephone: fiche?.telephone ?? '' };
+    return {
+      ok: true, lien, url, numero: doc.numero, client,
+      message: messagePrerempli({ type, numero: doc.numero, total, devise: doc.devise, clientNom: client.nom, proNom: pro?.nom ?? '', url }),
+      apercu: apercuLien(type, pro?.nom ?? '', domaine),
+    };
+  }
+
+  /** Le professionnel a relu le message et appuie sur Envoyer (WhatsApp simulé : rien ne part). */
+  envoyerPartage(type: 'devis' | 'facture', id: string, message: string): string | null {
+    const acces = type === 'devis' ? this.unDevis(id) : this.uneFacture(id);
+    if (acces.statut !== 'ok') return 'Accès refusé.';
+    if (!message.trim()) return 'Le message est vide.';
+    const fiche = this.etat().fiches.find((f) => f.id === acces.valeur.ficheId);
+    const pro = this.comptes.parId(acces.valeur.proCompteId);
     this.com.envoyer({
-      canal: 'whatsapp',
-      de: pro?.telephone,
-      a: fiche?.telephone ?? '',
-      objet: `${type === 'devis' ? 'Devis' : 'Facture'} ${doc.numero} (PDF joint)`,
-      corps: `Bonjour ${fiche?.nom ?? ''}, voici ${type === 'devis' ? 'le devis' : 'la facture'} ${doc.numero} : ${doc.objet}, ${formatMontant(total, doc.devise)}. ${pro?.nom ?? ''}`,
+      canal: 'whatsapp', de: pro?.telephone, a: fiche?.telephone ?? '',
+      objet: `${type === 'devis' ? 'Devis' : 'Facture'} ${acces.valeur.numero} partagé par WhatsApp`, corps: message.trim(),
     });
     return null;
   }
+
+  /** Lecture publique d'un document par son lien, sans compte (R15). */
+  lirePartage(jeton: string):
+    | { statut: 'valide'; vue: VueDocument; lien: LienPartage }
+    | { statut: 'expire'; lien: LienPartage; proNom: string }
+    | { statut: 'inconnu' } {
+    const lien = this.etat().liensPartage.find((l) => l.jeton === jeton);
+    if (!lien) return { statut: 'inconnu' };
+    const proNom = this.comptes.nom(lien.proCompteId);
+    if (!lienValide(lien, this.horloge.maintenant())) return { statut: 'expire', lien, proNom };
+    if (lien.type === 'facture') {
+      const f = this.etat().factures.find((x) => x.id === lien.documentId);
+      return f ? { statut: 'valide', vue: vueFacture(f), lien } : { statut: 'inconnu' };
+    }
+    const d = this.etat().devis.find((x) => x.id === lien.documentId);
+    if (!d) return { statut: 'inconnu' };
+    const fiche = this.etat().fiches.find((x) => x.id === d.ficheId);
+    return { statut: 'valide', vue: vueDevis(d, this.comptes.parId(d.proCompteId), fiche, this.parametresDe(d.proCompteId).immatriculation), lien };
+  }
+
 
   private majDevis(id: string, champs: Partial<Devis>): void {
     this.crm.modifier((e) => ({ ...e, devis: e.devis.map((d) => (d.id === id ? { ...d, ...champs } : d)) }));

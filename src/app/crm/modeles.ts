@@ -76,10 +76,21 @@ export interface ParametresPro {
   compteurs: Record<string, number>;
 }
 
+/** R15 : lien temporaire vers un document, lisible sans compte. */
+export interface LienPartage {
+  jeton: string;
+  type: 'devis' | 'facture';
+  documentId: string;
+  proCompteId: string;
+  creeLe: Horodatage;
+  expireLe: Horodatage;
+}
+
 export interface EtatCrm {
   fiches: FicheClient[];
   rendezVous: RendezVous[];
   devis: Devis[];
   factures: Facture[];
   parametres: ParametresPro[];
+  liensPartage: LienPartage[];
 }

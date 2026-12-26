@@ -175,7 +175,7 @@ export function creerJeuDeDemo(): DonneesApplication {
   ];
 
   // ---------- CRM : fiches et rendez-vous issus des demandes acceptées (même règle qu'à l'exécution) ----------
-  let crm: EtatCrm = { fiches: [], rendezVous: [], devis: [], factures: [], parametres: [] };
+  let crm: EtatCrm = { fiches: [], rendezVous: [], devis: [], factures: [], parametres: [], liensPartage: [] };
   let n = 0;
   const idSeed = (prefixe: string) => `${prefixe}-s${++n}`;
   const acceptees = prestations
@@ -284,6 +284,10 @@ export function creerJeuDeDemo(): DonneesApplication {
   crm.devis = devisListe;
   crm.factures = factures;
   crm.parametres = params;
+  // R15 : un lien de partage déjà expiré (facture envoyée en décembre), pour montrer ce cas sans manipulation.
+  crm.liensPartage = [
+    { jeton: 'exp1r3d3m0aa', type: 'facture', documentId: 'fact-a01', proCompteId: A, creeLe: '2026-12-10T17:00', expireLe: '2026-12-17T17:00' },
+  ];
   params.find((p) => p.proCompteId === A)!.immatriculation = undefined;
 
   // Copies côté client des documents transmis par le CRM (comme le feraient les événements).
