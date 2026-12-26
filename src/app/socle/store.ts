@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, InjectionToken, Signal, signal } from '@angular/core';
 
 /** Incrémenter à chaque changement de forme des données : l'ancien état est alors ignoré. */
-export const VERSION_ETAT = 2;
+export const VERSION_ETAT = 3;
 export const CLE_STOCKAGE = 'servisur-maquette.etat';
 
 export interface DonneesApplication {
@@ -58,6 +58,38 @@ export class Store {
   modifier<T>(cle: string, fn: (tranche: T) => T): void {
     this.etat.update((e) => ({ ...e, tranches: { ...e.tranches, [cle]: fn(e.tranches[cle] as T) } }));
     this.sauvegarder();
+  }
+
+  /**
+   * Comme modifier(), mais si le navigateur refuse d'enregistrer (stockage plein),
+   * la modification est annulée et la fonction renvoie false : rien n'est perdu ni à moitié écrit.
+   */
+  modifierSiPossible<T>(cle: string, fn: (tranche: T) => T): boolean {
+    const avant = this.etat();
+    this.etat.update((e) => ({ ...e, tranches: { ...e.tranches, [cle]: fn(e.tranches[cle] as T) } }));
+    if (this.ecrire(this.etat())) return true;
+    this.etat.set(avant);
+    return false;
+  }
+
+  /**
+   * Teste s'il reste la place de `caracteres` caractères dans le stockage du navigateur (écriture d'essai effacée aussitôt).
+   * Sert avant d'enregistrer des photos : on prévient au lieu d'échouer.
+   */
+  placeDisponible(caracteres: number): boolean {
+    const cle = `${CLE_STOCKAGE}.essai`;
+    try {
+      globalThis.localStorage?.setItem(cle, 'x'.repeat(caracteres));
+      globalThis.localStorage?.removeItem(cle);
+      return true;
+    } catch {
+      try {
+        globalThis.localStorage?.removeItem(cle);
+      } catch {
+        // rien
+      }
+      return false;
+    }
   }
 
   nouvelId(prefixe: string): string {
@@ -128,12 +160,15 @@ export class Store {
     this.ecrire(this.etat());
   }
 
-  private ecrire(donnees: DonneesApplication): void {
+  /** Renvoie false si le navigateur refuse l'écriture (stockage plein ou interdit). */
+  private ecrire(donnees: DonneesApplication): boolean {
     try {
       const s: EtatSauvegarde = { version: VERSION_ETAT, donnees };
       globalThis.localStorage?.setItem(CLE_STOCKAGE, JSON.stringify(s));
+      return true;
     } catch {
       // Stockage plein ou interdit : la démo continue en mémoire.
+      return false;
     }
   }
 }
