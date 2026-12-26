@@ -33,6 +33,7 @@ export const routes: Routes = [
       { path: 'compte/mes-donnees', ...ROUTE_MES_DONNEES },
       { path: 'notifications', canActivate: [exigerRole('client')], ...ROUTE_NOTIFICATIONS },
       ROUTE_DOCUMENT_PUBLIC,
+      { path: 'apercu-mobile', title: 'Aperçu de la version mobile', loadComponent: () => import('./demo/apercu-mobile/apercu-mobile.page').then((m) => m.ApercuMobilePage) },
       { path: 'couverture', title: 'Couverture fonctionnelle', loadComponent: () => import('./demo/couverture/couverture.page').then((m) => m.CouverturePage) },
       { path: 'acces-refuse', title: 'Accès refusé', component: PageAccesRefuse },
       { path: '**', title: 'Page introuvable', component: PageIntrouvable },

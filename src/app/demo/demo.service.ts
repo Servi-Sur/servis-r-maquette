@@ -34,6 +34,8 @@ export class Demo {
   private readonly etatCrm = inject(EtatCrmService);
   private readonly prestations = inject(Prestations);
 
+  /** Maquette affichée dans le téléphone de l'aperçu mobile : la barre se réduit à la mention obligatoire. */
+  readonly modeCadre = typeof location !== 'undefined' && new URLSearchParams(location.search).has('cadre');
   readonly panneau = signal<'envoi' | 'journal' | null>(null);
   readonly repliee = signal(lireRepli());
   /** Rendez-vous ciblé par « aller à la date du rendez-vous » pendant la visite guidée. */

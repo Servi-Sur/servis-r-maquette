@@ -17,6 +17,9 @@ import { PanneauDemo } from './panneau-demo.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, Icone, DateFrPipe, PanneauDemo],
   template: `
+    @if (demo.modeCadre) {
+      <div class="barre cadre" role="note"><span class="etiquette"><app-icone nom="info" [taille]="14" />Maquette, données fictives</span></div>
+    } @else {
     <div class="barre" role="region" aria-label="Barre de démonstration">
       <div class="ligne">
         <span class="etiquette"><app-icone nom="info" [taille]="16" />Maquette, données fictives</span>
@@ -64,15 +67,18 @@ import { PanneauDemo } from './panneau-demo.component';
           <div class="groupe">
             <button type="button" class="bd fort" (click)="visite.demarrer()" [disabled]="visite.active()" data-test="demarrer-visite"><app-icone nom="play" [taille]="16" />Visite guidée</button>
             <a class="bd" routerLink="/couverture"><app-icone nom="liste" [taille]="16" />Couverture</a>
+            <a class="bd" routerLink="/apercu-mobile"><app-icone nom="telephone" [taille]="16" />Aperçu mobile</a>
             <button type="button" class="bd" (click)="reinitialiser()"><app-icone nom="remonter" [taille]="16" />Réinitialiser</button>
           </div>
         </div>
       }
     </div>
-    @if (demo.panneau()) { <app-panneau-demo /> }
+    }
+    @if (demo.panneau() && !demo.modeCadre) { <app-panneau-demo /> }
   `,
   styles: `
     :host { display: block; position: sticky; top: 0; z-index: 40; }
+    .barre.cadre { padding: 3px 10px; font-size: .75rem; }
     .barre { background: var(--demo); color: #f1f3f2; font-size: .875rem; border-bottom: 3px solid var(--ocre); }
     .ligne { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; padding: 4px 10px; }
     .etiquette { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: #ffd9a3; white-space: nowrap; }

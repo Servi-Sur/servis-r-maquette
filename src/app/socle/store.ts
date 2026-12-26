@@ -33,6 +33,15 @@ export class Store {
   /** Vrai si l'état sauvegardé était absent, illisible ou d'une autre version. */
   readonly repartiDuJeuDeDemo: boolean = this.chargement.neuf;
 
+  constructor() {
+    // Une autre fenêtre de la maquette (par exemple l'aperçu mobile) a modifié l'état : on le reprend.
+    globalThis.addEventListener?.('storage', (e: StorageEvent) => {
+      if (e.key !== CLE_STOCKAGE || !e.newValue) return;
+      const d = this.validerSauvegarde(e.newValue);
+      if (d) this.etat.set(d);
+    });
+  }
+
   tranche<T>(cle: string): Signal<T> {
     let s = this.cache.get(cle);
     if (!s) {

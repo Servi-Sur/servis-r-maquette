@@ -30,9 +30,16 @@ jobs:
         run: npm test
       - name: Build de production
         run: npx ng build --configuration production
+      - id: pages
+        uses: actions/configure-pages@v5
+      - name: Adresse complète dans les balises Open Graph (og:url, og:image)
+        run: sed -i "s#__URL_PAGES__#${{ steps.pages.outputs.base_url }}/#g" dist/servisur-maquette/browser/index.html
       - name: Vérifier le dossier publié
-        run: test -f dist/servisur-maquette/browser/index.html && test -f dist/servisur-maquette/browser/.nojekyll
-      - uses: actions/configure-pages@v5
+        run: |
+          cd dist/servisur-maquette/browser
+          test -f index.html && test -f .nojekyll && test -f images/apercu.png
+          ! grep -q "__URL_PAGES__" index.html
+          grep -o 'og:image" content="[^"]*"' index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/servisur-maquette/browser
