@@ -20,7 +20,7 @@ export interface MarqueurPlan {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <figure class="plan">
-      <svg viewBox="0 0 100 60" role="group" [attr.aria-label]="titre()">
+      <svg class="carte" viewBox="0 0 100 60" role="group" [attr.aria-label]="titre()">
         <rect x="0" y="0" width="100" height="60" class="fond" />
         <path d="M0 5 C 12 1, 26 1, 38 4 S 62 3, 76 4 S 92 3, 100 1" class="fleuve" />
         <text x="58" y="2.6" class="nom-fleuve">Fleuve Congo</text>
@@ -61,7 +61,7 @@ export interface MarqueurPlan {
   `,
   styles: `
     .plan { margin: 0; }
-    svg { width: 100%; height: auto; display: block; border: 1px solid var(--bordure); border-radius: 10px; background: #fff; }
+    .carte { width: 100%; height: auto; display: block; border: 1px solid var(--bordure); border-radius: 10px; background: #fff; }
     .fond { fill: var(--vert-clair); }
     .fleuve { fill: none; stroke: #8fb8d8; stroke-width: 2.2; stroke-linecap: round; }
     .nom-fleuve { font-size: 1.8px; fill: #3d6f94; font-style: italic; }
@@ -89,16 +89,14 @@ export class PlanKinshasa {
   protected readonly communes = COMMUNES;
   protected readonly plan = PLAN_COMMUNES;
 
-  /** Les professionnels d'une même commune sont disposés en spirale autour de son centre. */
+  /** Les professionnels d'une même commune sont rangés au-dessus et à droite de son point, sans cacher son nom. */
   protected readonly positions = computed(() => {
     const parCommune = new Map<Commune, number>();
     return this.marqueurs().map((m) => {
       const i = parCommune.get(m.commune) ?? 0;
       parCommune.set(m.commune, i + 1);
       const p = PLAN_COMMUNES[m.commune];
-      const angle = i * 2.4 + 0.8;
-      const rayon = 2.6 + i * 0.9;
-      return { ...m, x: p.x + Math.cos(angle) * rayon, y: p.y + Math.sin(angle) * rayon * 0.8 };
+      return { ...m, x: p.x + 2.6 + (i % 3) * 3.2, y: p.y - 1.6 - Math.floor(i / 3) * 3.2 };
     });
   });
 

@@ -25,12 +25,95 @@ async function visiteComplete(page: import('@playwright/test').Page, fin: 'Garde
   const panneau = page.getByTestId('visite');
   for (let i = 1; i <= 8; i++) {
     await expect(panneau).toContainText(`étape ${i} sur 8`);
-    if (i === 4) await expect(page.getByTestId('crm-cree')).toBeVisible();
+    if (i === 3) await expect(page.getByTestId('crm-cree')).toBeVisible();
+    if (i === 6) await expect(page.getByText('Accès refusé').first()).toBeVisible();
+    if (i === 7) await expect(page.getByTestId('bouton-reseau')).toContainText('1 en attente');
+    if (i === 8) await expect(panneau).toContainText('créé une seule fois');
     await panneau.getByTestId('visite-suivant').click();
   }
   await confirmerDialogue(page, fin);
   await expect(panneau).toHaveCount(0);
 }
+
+/** Lit le dernier code SMS dans la boîte d'envoi simulée (rôle de MessagePit). */
+async function dernierCode(page: import('@playwright/test').Page): Promise<string> {
+  await page.getByRole('button', { name: /Boîte d'envoi/ }).click();
+  const texte = await page.locator('app-panneau-demo li').first().textContent();
+  await page.getByRole('button', { name: 'Fermer le panneau' }).click();
+  return /code est (\d{6})/.exec(texte ?? '')?.[1] ?? '';
+}
+
+test('inscription et vérification du numéro par code SMS : échec d\'envoi, code faux, bon code', async ({ page }) => {
+  await ouvrirPropre(page, '#/compte/inscription');
+  await page.getByTestId('bouton-reseau').click();
+  await page.getByLabel('Nom et prénom').fill('Jeanne Test');
+  await page.locator('#tel').fill('+243 000 000 555');
+  await page.locator('#commune').selectOption('Lemba');
+  await page.getByRole('checkbox').check();
+  await page.getByRole('button', { name: 'Créer mon compte' }).click();
+  await expect(page.getByTestId('otp-echec')).toBeVisible();
+  await page.getByTestId('bouton-reseau').click();
+  await page.getByRole('button', { name: 'Réessayer l\'envoi' }).click();
+  await expect(page.getByTestId('otp-echec')).toHaveCount(0);
+  const code = await dernierCode(page);
+  expect(code).toMatch(/^\d{6}$/);
+  await page.getByLabel('Code reçu par SMS').fill('000000');
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByTestId('otp-erreur')).toContainText('Il vous reste 4 essais');
+  await page.getByLabel('Code reçu par SMS').fill(code);
+  await page.getByRole('button', { name: 'Vérifier' }).click();
+  await expect(page.getByText('Numéro vérifié : votre compte est activé.')).toBeVisible();
+});
+
+test('partage WhatsApp simulé, lien public sans compte, lien expiré', async ({ page }) => {
+  await ouvrirPropre(page);
+  await page.getByRole('button', { name: 'Professionnel A' }).click();
+  await page.goto('#/espace-pro/factures/fact-a02');
+  await page.getByTestId('partager-whatsapp').click();
+  await expect(page.getByTestId('whatsapp-simule')).toBeVisible();
+  const apercu = await page.getByTestId('apercu-lien').first().textContent();
+  expect(apercu).toContain('Facture');
+  expect(apercu).toContain('Patrick Mbuyi');
+  expect(apercu).not.toMatch(/FC|USD|Didier/);
+  await expect(page.getByTestId('whatsapp-message')).toHaveValue(/Didier Mukendi.*F-/s);
+  await page.getByTestId('whatsapp-envoyer').click();
+  await page.getByTestId('ouvrir-lien').click();
+  await expect(page.getByTestId('document-public')).toBeVisible();
+  const lienPublic = page.url();
+  await page.getByRole('button', { name: 'Visiteur' }).click();
+  await page.goto(lienPublic);
+  await page.reload();
+  await expect(page.getByTestId('document-public')).toBeVisible();
+  await page.goto('#/document/exp1r3d3m0aa');
+  await expect(page.getByTestId('lien-expire')).toBeVisible();
+});
+
+test('plan schématique simulé : points cliquables, sans requête externe', async ({ page }) => {
+  await ouvrirPropre(page, '#/recherche?metier=electricien&commune=Lemba&affichage=plan');
+  const points = page.locator('app-plan-kinshasa g.marqueur');
+  await expect(points.first()).toBeVisible();
+  expect(await points.count()).toBeGreaterThan(1);
+  await points.first().click();
+  await expect(page).toHaveURL(/#\/professionnels\//);
+});
+
+test('aperçu mobile : installation simulée puis application en plein écran', async ({ page }) => {
+  await ouvrirPropre(page, '#/apercu-mobile');
+  await expect(page.frameLocator('iframe').getByText('Maquette, données fictives')).toBeVisible();
+  await page.getByTestId('proposer-installation').click();
+  await page.getByTestId('installer').click();
+  await page.getByTestId('icone-servisur').click();
+  await expect(page.frameLocator('iframe').getByRole('heading', { level: 1 }).first()).toBeVisible({ timeout: 10_000 });
+});
+
+test('balises Open Graph et image d\'aperçu présentes', async ({ page, request }) => {
+  const html = await (await request.get('./')).text();
+  for (const balise of ['og:title', 'og:description', 'og:url', 'og:image', 'twitter:card']) expect(html).toContain(balise);
+  const image = await request.get('images/apercu.png');
+  expect(image.status()).toBe(200);
+  expect((await image.body()).length).toBeLessThan(100_000);
+  await page.goto('./');
+});
 
 test('la visite guidée se termine deux fois de suite, avec une réinitialisation entre les deux', async ({ page }) => {
   await ouvrirPropre(page);
@@ -101,6 +184,10 @@ const ECRANS: { nom: string; role: string; chemin: string }[] = [
   { nom: 'planning', role: 'Professionnel A', chemin: '#/espace-pro/planning' },
   { nom: 'devis', role: 'Professionnel A', chemin: '#/espace-pro/devis/devis-a01' },
   { nom: 'admin', role: 'Administrateur', chemin: '#/admin' },
+  { nom: 'plan', role: 'Client', chemin: '#/recherche?metier=electricien&commune=Lemba&affichage=plan' },
+  { nom: 'partage', role: 'Professionnel A', chemin: '#/espace-pro/partage/devis/devis-a01' },
+  { nom: 'activation', role: 'Visiteur', chemin: '#/compte/inscription' },
+  { nom: 'apercu-mobile', role: 'Client', chemin: '#/apercu-mobile' },
   { nom: 'couverture', role: 'Client', chemin: '#/couverture' },
 ];
 
@@ -114,6 +201,7 @@ for (const largeur of [360, 768, 1440]) {
       else await page.locator('select[aria-label="Changer de rôle"]').selectOption({ label: e.role });
       await page.goto(e.chemin);
       await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+      if (e.nom === 'apercu-mobile') await expect(page.frameLocator('iframe').getByRole('heading', { level: 1 }).first()).toBeVisible();
       const debordement = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       expect(debordement, `${e.nom} déborde à ${largeur} px`).toBeLessThanOrEqual(1);
       await page.screenshot({ path: `e2e/captures/${largeur}-${e.nom}.png`, fullPage: true });

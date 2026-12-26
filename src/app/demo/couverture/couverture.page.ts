@@ -27,8 +27,8 @@ const LIBELLE_STATUT: Record<Statut, string> = {
 const L = (libelle: string, role: RoleDemo, route: string): Lien => ({ libelle, role, route });
 
 const FONCTIONS: Ligne[] = [
-  { code: 'FP1', intitule: 'Trouver un professionnel adapté, près de chez soi', statut: 'montree', detail: 'Recherche par métier et commune, tri par proximité (même commune, zones, communes voisines). Pas de carte ni de GPS dans la maquette.',
-    liens: [L('Accueil', 'visiteur', '/'), L('Électriciens près de Lemba', 'client', '/recherche?metier=electricien&commune=Lemba')] },
+  { code: 'FP1', intitule: 'Trouver un professionnel adapté, près de chez soi', statut: 'montree', detail: 'Recherche par métier et commune, tri par proximité (même commune, zones, communes voisines). Le tri marche avec la seule commune ; un plan schématique simulé est proposé en plus.',
+    liens: [L('Accueil', 'visiteur', '/'), L('Électriciens près de Lemba', 'client', '/recherche?metier=electricien&commune=Lemba'), L('Les mêmes sur le plan (simulé)', 'client', '/recherche?metier=electricien&commune=Lemba&affichage=plan')] },
   { code: 'FP2', intitule: 'Présenter son savoir-faire', statut: 'montree', detail: 'Fiche publique avec métiers, zones, tarifs indicatifs, disponibilités et réalisations ; modifiable par le professionnel.',
     liens: [L('Fiche publique de Patrick Mbuyi', 'visiteur', '/professionnels/pro-a'), L('Modifier ma fiche (Pro A)', 'proA', '/espace-pro/fiche')] },
   { code: 'FP3', intitule: 'Juger la fiabilité avant de choisir', statut: 'montree', detail: 'Badge vérifié, note et nombre d\'avis calculés, prestations confirmées, ancienneté ; mention claire « non vérifié ».',
@@ -41,8 +41,8 @@ const FONCTIONS: Ligne[] = [
     liens: [L('Mes demandes (client)', 'client', '/mes-demandes'), L('Mes avis (Pro A)', 'proA', '/espace-pro/avis')] },
   { code: 'FP7', intitule: 'Organiser prestations et rendez-vous', statut: 'montree', detail: 'Planning jour et semaine, rendez-vous hors plateforme, rappel la veille (simulé par WhatsApp).',
     liens: [L('Planning (Pro A)', 'proA', '/espace-pro/planning')] },
-  { code: 'FP8', intitule: 'Établir devis et factures', statut: 'montree', detail: 'Devis numérotés, envoi, acceptation, facture sans ressaisie, aperçu imprimable. Le PDF passe par l\'impression du navigateur.',
-    liens: [L('Devis et factures (Pro A)', 'proA', '/espace-pro/devis'), L('Nouveau devis', 'proA', '/espace-pro/devis/nouveau'), L('Mes documents (client)', 'client', '/mes-documents')] },
+  { code: 'FP8', intitule: 'Établir devis et factures', statut: 'montree', detail: 'Devis numérotés, envoi, acceptation, facture sans ressaisie, aperçu imprimable (PDF par l\'impression du navigateur), partage sur WhatsApp simulé avec lien temporaire.',
+    liens: [L('Devis et factures (Pro A)', 'proA', '/espace-pro/devis'), L('Nouveau devis', 'proA', '/espace-pro/devis/nouveau'), L('Partager une facture sur WhatsApp', 'proA', '/espace-pro/partage/facture/fact-a02'), L('Mes documents (client)', 'client', '/mes-documents')] },
   { code: 'FP9', intitule: 'Suivre ses revenus', statut: 'montree', detail: 'Facturé et encaissé par mois, par devise, jamais additionnés.',
     liens: [L('Revenus (Pro A)', 'proA', '/espace-pro/revenus')] },
   { code: 'FP10', intitule: 'Gérer son fichier clients', statut: 'montree', detail: 'Clients de la marketplace et hors plateforme, recherche, ajout avec attestation d\'accord, suppression, export CSV.',
@@ -56,13 +56,13 @@ const FONCTIONS: Ligne[] = [
 ];
 
 const REGLES: Ligne[] = [
-  { code: 'R1', intitule: 'Un numéro, un compte ; activation par code e-mail ou WhatsApp', statut: 'simulee', detail: 'Le code arrive dans la boîte d\'envoi simulée ; l\'envoi WhatsApp est simulé. Un numéro déjà utilisé est refusé.',
+  { code: 'R1', intitule: 'Un compte, un numéro, vérifié par un code à usage unique (OTP)', statut: 'simulee', detail: 'Le code arrive par SMS simulé dans la boîte d\'envoi (rôle de MessagePit). Code faux, code expiré (+1 jour), renvoi, échec d\'envoi (réseau coupé). Un numéro déjà utilisé est refusé.',
     liens: [L('Créer un compte', 'visiteur', '/compte/inscription'), L('Tentatives de doublon', 'admin', '/admin/doublons')] },
   { code: 'R2', intitule: 'Numéro du pro masqué avant acceptation', statut: 'montree', detail: 'Masqué sur la fiche et sur une demande envoyée, visible après acceptation.', liens: [L('Mes demandes', 'client', '/mes-demandes')] },
   { code: 'R3', intitule: 'Réalisée par le pro, puis confirmée par le client', statut: 'montree', detail: 'Après la date prévue, le client peut confirmer sans attendre (bouton « Date du rendez-vous » de la barre).', liens: [L('Mes demandes', 'client', '/mes-demandes')] },
   { code: 'R4', intitule: 'Sans confirmation, ni avis ni réputation', statut: 'montree', detail: 'La réputation est calculée uniquement sur les prestations confirmées.', liens: [L('Fiche de Patrick Mbuyi', 'client', '/professionnels/pro-a')] },
   { code: 'R5', intitule: 'Un avis par prestation confirmée ; réponse sans modification', statut: 'montree', detail: 'Le professionnel répond ; il ne peut ni modifier ni supprimer un avis.', liens: [L('Mes avis (Pro A)', 'proA', '/espace-pro/avis')] },
-  { code: 'R6', intitule: 'Badge vérifié : WhatsApp confirmé et dossier validé', statut: 'montree', detail: 'Les deux conditions sont affichées sur la page de vérification.', liens: [L('Ma vérification (Pro A)', 'proA', '/espace-pro/verification')] },
+  { code: 'R6', intitule: 'Un professionnel non vérifié peut apparaître, clairement signalé', statut: 'montree', detail: 'Le badge vient du dossier validé par l\'administrateur. Sans badge : mention « non vérifié » et conseil de prudence, dans la liste, sur le plan et sur la fiche.', liens: [L('Fiche d\'un pro non vérifié', 'client', '/professionnels/pro-3'), L('Ma vérification (Pro A)', 'proA', '/espace-pro/verification')] },
   { code: 'R7', intitule: 'Une fiche client appartient à un seul professionnel', statut: 'montree', detail: 'Le Pro B qui ouvre une fiche, un devis ou une facture du Pro A voit « Accès refusé ». Un client commun a deux fiches indépendantes.',
     liens: [L('Pro B ouvre une fiche du Pro A', 'proB', '/espace-pro/clients/fiche-h1'), L('Pro B ouvre un devis du Pro A', 'proB', '/espace-pro/devis/devis-a01'), L('Pro B ouvre une facture du Pro A', 'proB', '/espace-pro/factures/fact-a01')] },
   { code: 'R8', intitule: 'Fiche complétée si le numéro est connu, sinon créée', statut: 'montree', detail: 'Le message affiché après acceptation dit ce qui a été fait.', liens: [L('Fichier clients (Pro A)', 'proA', '/espace-pro/clients')] },
@@ -72,19 +72,21 @@ const REGLES: Ligne[] = [
   { code: 'R12', intitule: 'Chaque montant porte sa devise ; CDF et USD jamais additionnés', statut: 'montree', detail: 'Totaux séparés partout.', liens: [L('Revenus (Pro A)', 'proA', '/espace-pro/revenus')] },
   { code: 'R13', intitule: 'Le client paie directement ; le pro déclare l\'encaissement', statut: 'montree', detail: 'Aucun paiement dans l\'application.', liens: [L('Factures (Pro A)', 'proA', '/espace-pro/devis?onglet=factures')] },
   { code: 'R14', intitule: 'Immatriculation facultative', statut: 'montree', detail: 'Champ facultatif repris sur les documents s\'il est renseigné.', liens: [L('Devis et factures', 'proA', '/espace-pro/devis')] },
+  { code: 'R15', intitule: 'Partage WhatsApp : message prérempli, lien temporaire lisible sans compte', statut: 'simulee', detail: 'Écran WhatsApp simulé dans la conversation du client ; le professionnel relit et envoie. Aperçu du lien : logo, type de document, nom du professionnel, jamais le montant ni le client. Lien valable 7 jours (choix de la maquette).',
+    liens: [L('Partager un devis', 'proA', '/espace-pro/partage/devis/devis-a01'), L('Lien expiré (vu par le client)', 'visiteur', '/document/exp1r3d3m0aa')] },
 ];
 
 const ATTENDUS: Ligne[] = [
   { code: 'FA1', intitule: 'Utilisable par des personnes peu habituées au numérique', statut: 'montree', detail: 'Mots simples, une action par écran, boutons de 44 px. Les tests avec 5 personnes restent à faire.', liens: [L('Accueil', 'visiteur', '/')] },
-  { code: 'FA2', intitule: 'Fonctionne sur un smartphone d\'entrée de gamme', statut: 'simulee', detail: 'Mise en page pensée pour 360 px, pages légères. Non mesuré sur un vrai appareil.', liens: [] },
+  { code: 'FA2', intitule: 'Fonctionne sur un smartphone d\'entrée de gamme', statut: 'simulee', detail: 'Mise en page pensée pour 360 px, pages légères. Aperçu dans un téléphone simulé, avec l\'installation de la PWA simulée. Non mesuré sur un vrai appareil.', liens: [L('Aperçu mobile', 'client', '/apercu-mobile')] },
   { code: 'FA3', intitule: 'Consomme peu de données', statut: 'montree', detail: 'Accueil sous 1 Mo au premier chargement, polices et images locales, pages chargées à la demande.', liens: [L('Accueil', 'visiteur', '/')] },
   { code: 'FA4', intitule: 'Utilisable avec une connexion lente ou coupée, sans perte de saisie', statut: 'simulee', detail: 'Bouton « Réseau » de la barre : les saisies sont gardées, les actions attendent puis partent une seule fois.', liens: [L('Nouveau devis', 'proA', '/espace-pro/devis/nouveau')] },
-  { code: 'FA5', intitule: 'Service essentiel malgré un tiers indisponible', statut: 'simulee', detail: 'La recherche par commune ne dépend d\'aucun service tiers ; e-mail et WhatsApp sont simulés.', liens: [L('Recherche', 'visiteur', '/recherche')] },
-  { code: 'FA6', intitule: 'Localiser malgré des adresses imprécises', statut: 'non_applicable', detail: 'Commune, quartier et repère sont montrés. La carte et le GPS prévus par l\'AFB sont exclus de la maquette (aucune tuile, aucun service externe).', liens: [L('Recherche', 'visiteur', '/recherche')] },
-  { code: 'FA7', intitule: 'Chaque compte rattaché à une personne joignable', statut: 'simulee', detail: 'Activation obligatoire par code ; numéro confirmé par WhatsApp simulé.', liens: [L('Créer un compte', 'visiteur', '/compte/inscription')] },
+  { code: 'FA5', intitule: 'Service essentiel malgré un tiers indisponible', statut: 'simulee', detail: 'La recherche par commune ne dépend d\'aucune carte. Si l\'envoi du code SMS échoue (réseau coupé), l\'utilisateur est prévenu et peut réessayer.', liens: [L('Recherche', 'visiteur', '/recherche'), L('Créer un compte', 'visiteur', '/compte/inscription')] },
+  { code: 'FA6', intitule: 'Localiser malgré des adresses imprécises', statut: 'simulee', detail: 'Commune, quartier et repère sont montrés. La carte et le GPS sont simulés : plan schématique dessiné localement, position GPS fictive et facultative dans la demande. Aucune tuile ni service de géocodage.', liens: [L('Plan des résultats', 'client', '/recherche?metier=electricien&commune=Lemba&affichage=plan'), L('Demande avec position GPS', 'client', '/demande/pro-a')] },
+  { code: 'FA7', intitule: 'Chaque compte rattaché à un numéro réel', statut: 'simulee', detail: 'Tous les comptes sont confirmés par code OTP ; un numéro, un compte. L\'envoi est simulé : la boîte d\'envoi joue le rôle de MessagePit.', liens: [L('Créer un compte', 'visiteur', '/compte/inscription')] },
   { code: 'FA8', intitule: 'Protéger les données personnelles', statut: 'non_applicable', detail: 'Pas de mot de passe ni de serveur dans la maquette ; seul le masquage du numéro est montré.', liens: [] },
   { code: 'FA9', intitule: 'Respecter le Code du numérique', statut: 'montree', detail: 'Consentement daté et retirable, copie des données (JSON), suppression du compte.', liens: [L('Mes données (client)', 'client', '/compte/mes-donnees')] },
-  { code: 'FA10', intitule: 'Résister aux attaques techniques', statut: 'non_applicable', detail: 'Sans serveur, rien à attaquer ; à traiter dans le produit réel.', liens: [] },
+  { code: 'FA10', intitule: 'Résister aux attaques techniques', statut: 'simulee', detail: 'Seule la limite d\'essais du code (5 par code) est montrée. Sans serveur, l\'audit OWASP reste à faire sur le produit réel.', liens: [L('Créer un compte', 'visiteur', '/compte/inscription')] },
   { code: 'FA11', intitule: 'Détecter et limiter les fraudes', statut: 'montree', detail: 'Tentatives de doublon de numéro, photos identiques entre profils, signalements.', liens: [L('Doublons', 'admin', '/admin/doublons'), L('Signalements', 'admin', '/admin/signalements')] },
   { code: 'FA12', intitule: 'Avis fiables et non manipulables', statut: 'montree', detail: 'Un avis par prestation confirmée ; règles testées.', liens: [L('Fiche de Patrick Mbuyi', 'client', '/professionnels/pro-a')] },
   { code: 'FA13', intitule: 'Devis et factures valables pour un indépendant informel', statut: 'montree', detail: 'Mentions de l\'émetteur et du client, numéro, date, devise, immatriculation facultative.', liens: [L('Aperçu d\'une facture', 'proA', '/espace-pro/documents/facture/fact-a01/apercu')] },
@@ -101,11 +103,11 @@ const ATTENDUS: Ligne[] = [
   template: `
     <div class="conteneur pile">
       <h1>Couverture fonctionnelle</h1>
-      <p>Chaque fonction de l'analyse fonctionnelle et chaque règle du cahier des charges, avec son statut dans la maquette.
+      <p>Chaque fonction de l'analyse fonctionnelle (FP1 à FP13, FA1 à FA17) et chaque règle du cahier des charges (R1 à R15), avec son statut dans la maquette.
         Un lien change de rôle si besoin, puis ouvre l'écran.</p>
       <ul class="legende liste-nue">
         <li><span class="pastille ton-vert">Montrée</span> utilisable dans la maquette</li>
-        <li><span class="pastille ton-ocre">Simulée</span> montrée, mais sans le service réel (e-mail, WhatsApp, réseau)</li>
+        <li><span class="pastille ton-ocre">Simulée</span> montrée, mais sans le service réel (SMS, WhatsApp, carte, réseau)</li>
         <li><span class="pastille ton-gris">Non applicable</span> hors d'une maquette statique, ou exclue par la consigne</li>
       </ul>
       <p class="resume">{{ resume() }}</p>

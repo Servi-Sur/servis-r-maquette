@@ -3,7 +3,7 @@
 Maquette cliquable de Servisûr : une marketplace de services reliée à un CRM pour les professionnels indépendants de Kinshasa.
 Projet annuel ESGI, Mastère 2 Architecture des logiciels.
 
-**Maquette, données fictives.** Personnes, numéros (+243 000 000 xxx) et adresses e-mail (@exemple.test) sont inventés.
+**Maquette, données fictives.** Personnes et numéros (+243 000 000 xxx) sont inventés.
 La maquette n'utilise ni serveur, ni API, ni CDN. Tout tourne dans le navigateur, et l'état est gardé dans le `localStorage`.
 
 Site publié : https://servi-sur.github.io/servis-r-maquette/
@@ -44,6 +44,16 @@ Les tests Playwright utilisent Microsoft Edge installé sur le poste (`PW_CHANNE
    Si le premier lancement a eu lieu avant l'étape 3, relancez-le depuis l'onglet **Actions** (bouton « Run workflow »).
 5. Le site est publié sur `https://<organisation>.github.io/<depot>/`.
 
+### Aperçu du lien (Open Graph)
+
+`src/index.html` contient les balises Open Graph écrites en dur (titre, description, image `images/apercu.png` de 1200 × 630).
+`og:url` et `og:image` exigent une adresse complète. Le workflow remplace donc le marqueur `__URL_PAGES__` par l'adresse Pages du dépôt, donnée par `actions/configure-pages`, puis vérifie qu'il n'en reste aucun.
+Il y a un seul aperçu pour tout le site : c'est une limite normale d'un site statique.
+
+Les PNG (logo, icônes 180, 192 et 512, image d'aperçu) sont produits à partir des SVG fournis avec `node scripts/generer-images.mjs`.
+
+### Sous-dossier
+
 La maquette fonctionne dans n'importe quel sous-dossier, et un rechargement sur une page intérieure marche aussi, pour trois raisons :
 - `base href="./"` ;
 - le routage se fait par hash (`#/...`) ;
@@ -57,9 +67,10 @@ La barre sombre en haut de l'écran appartient à la démo, pas à l'application
 - changer de rôle : client, professionnel A, professionnel B, administrateur ou visiteur ;
 - régler l'horloge simulée (+1 jour, aller à la date du rendez-vous) ;
 - couper le réseau ;
-- consulter la boîte d'envoi simulée (e-mails, WhatsApp) et le journal des événements ;
+- consulter la boîte d'envoi simulée et le journal des événements. La boîte d'envoi joue le rôle de MessagePit : elle contient les SMS de code (OTP) et les messages WhatsApp ;
 - lancer la visite guidée (8 étapes) ;
-- ouvrir la page **Couverture**, qui liste FP1–13, R1–R14 et FA1–17 avec leur statut et des liens directs ;
+- ouvrir la page **Couverture**, qui liste FP1–13, R1–R15 et FA1–17 avec leur statut et des liens directs ;
+- ouvrir l'**Aperçu mobile** : la maquette dans un téléphone simulé, avec l'installation de la PWA simulée ;
 - réinitialiser la démo.
 
 ## Architecture
@@ -85,8 +96,15 @@ src/app/
 ## Bibliothèques
 
 - Angular seulement, pour l'application.
-- `@playwright/test` (développement uniquement) : vérifier la maquette dans un vrai navigateur, comme demandé.
+- `@playwright/test` (développement uniquement) : vérifier la maquette dans un vrai navigateur, comme demandé, et produire les PNG à partir des SVG.
 - Police Lato (licence OFL, `public/licences/Lato-OFL.txt`), embarquée dans le dépôt.
+
+## Ce qui est simulé
+
+- **Code OTP (R1, FA7)** : le SMS n'est pas envoyé, il apparaît dans la boîte d'envoi. Code valable 10 minutes, 5 essais au maximum, renvoi possible. Quand le réseau simulé est coupé, l'envoi échoue et l'utilisateur peut réessayer (FA5).
+- **Partage WhatsApp (R15)** : écran WhatsApp simulé, message prérempli, lien temporaire de 7 jours vers une vue publique lisible sans compte. Le jeu de démo contient un lien déjà expiré. Le vrai WhatsApp ne s'ouvre jamais.
+- **Carte et GPS (FA6)** : plan schématique des 24 communes dessiné en SVG local, positions approximatives. La position GPS facultative d'une demande est fictive. Aucune tuile ni aucun service de géocodage.
+- **PWA** : pas de service worker, comme le demande la consigne (un ancien cache fausserait la démo). Le manifeste et les icônes PNG sont en place, et l'installation est montrée dans l'aperçu mobile. GitHub Pages accepterait un service worker : la limite vient de la consigne, pas de l'hébergeur.
 
 ## Points à confirmer
 
@@ -96,6 +114,6 @@ src/app/
   - Kalamu–Limete, Limete–Masina ;
   - Masina–Nsele, Masina–Kimbanseke ;
   - Kimbanseke–Nsele, Kimbanseke–Kisenso, Kimbanseke–Mont-Ngafula.
-- **Contradictions entre la consigne et les documents** (la consigne technique a été suivie) :
-  - L'AFB (FA6) prévoit une carte OpenStreetMap et un GPS facultatif ; la maquette n'en a pas (aucun service externe).
-  - Le cahier des charges parle d'une PWA installable ; la maquette n'a pas de service worker (manifeste seul).
+- **Écarts entre la consigne et les documents** :
+  - L'AFB (FA6, IMP11) prévoit une carte OpenStreetMap et un GPS facultatif. La maquette les simule sans service externe.
+  - Le cahier des charges prévoit une PWA installable. La maquette n'a pas de service worker ; l'installation est simulée.

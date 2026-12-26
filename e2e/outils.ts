@@ -20,11 +20,16 @@ export const test = base.extend<{ surveillance: { erreurs: string[]; externes: s
 });
 export { expect };
 
+/** Ouvre la maquette sur le jeu de démo neuf, directement sur la page voulue. */
 export async function ouvrirPropre(page: Page, chemin = './'): Promise<void> {
   await page.goto('./');
+  await expect(page.getByText('Maquette, données fictives').first()).toBeVisible();
   await page.evaluate(() => localStorage.clear());
-  await page.goto(chemin);
+  const adresse = new URL(chemin, page.url().split('#')[0]).href;
+  await page.goto(adresse);
   await page.reload();
+  if (adresse.includes('#')) await expect(page).toHaveURL(adresse);
+  await expect(page.getByText('Maquette, données fictives').first()).toBeVisible();
 }
 
 export async function confirmerDialogue(page: Page, bouton: string): Promise<void> {
