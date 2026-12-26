@@ -18,9 +18,8 @@ import { Retours } from '../ui/retours.service';
           <h2 id="t-info">Ce que Servisûr enregistre sur vous</h2>
           <dl class="details">
             <dt>Nom</dt><dd>{{ c.nom }}</dd>
-            <dt>Téléphone</dt><dd>{{ c.telephone | telephone }} {{ c.telephoneConfirme ? '(confirmé par WhatsApp)' : '(non confirmé)' }}</dd>
+            <dt>Téléphone</dt><dd>{{ c.telephone | telephone }} {{ c.telephoneConfirme ? '(vérifié par code SMS)' : '(non vérifié)' }}</dd>
             <dt>Commune</dt><dd>{{ c.commune }}</dd>
-            <dt>E-mail</dt><dd>{{ c.email ?? 'non renseigné' }}</dd>
             <dt>Compte créé le</dt><dd>{{ c.creeLe | dateFr }}</dd>
           </dl>
         </section>

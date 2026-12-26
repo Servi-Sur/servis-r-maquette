@@ -32,10 +32,11 @@ describe('Réputation (R4, R5, FA12)', () => {
   });
 
   it('badge vérifié = numéro confirmé par WhatsApp ET dossier validé (R6)', () => {
-    const dossier = (statut: 'valide' | 'en_attente') => ({ dossier: { statut, justificatifs: [], historique: [] } });
-    expect(estVerifie({ telephoneConfirme: true }, dossier('valide'))).toBe(true);
-    expect(estVerifie({ telephoneConfirme: false }, dossier('valide'))).toBe(false);
-    expect(estVerifie({ telephoneConfirme: true }, dossier('en_attente'))).toBe(false);
+    const dossier = (statut: 'valide' | 'en_attente' | 'refuse' | 'non_soumis') => ({ dossier: { statut, justificatifs: [], historique: [] } });
+    expect(estVerifie(dossier('valide'))).toBe(true);
+    expect(estVerifie(dossier('en_attente'))).toBe(false);
+    expect(estVerifie(dossier('refuse'))).toBe(false);
+    expect(estVerifie(dossier('non_soumis'))).toBe(false);
   });
 });
 

@@ -177,26 +177,46 @@ describe('Parcours complet à travers le bus d\'événements', () => {
 describe('Inscription et activation (R1, FA7)', () => {
   beforeEach(() => localStorage.clear());
 
-  it('un numéro = un compte ; activation par e-mail, puis confirmation WhatsApp pour le badge', async () => {
+  it('un numéro = un compte ; vérification par code SMS : faux, expiré, renvoi, échec d\'envoi', async () => {
     const s = await demarrer();
-    const doublon = s.comptes.inscrire({ role: 'client', nom: 'Test', telephone: '+243000000001', commune: 'Lemba', email: '', consentement: true });
+    const doublon = s.comptes.inscrire({ role: 'client', nom: 'Test', telephone: '+243000000001', commune: 'Lemba', consentement: true });
     expect(doublon.ok).toBe(false);
     expect(s.socle.etat().tentativesDoublon.length).toBe(2);
-    const sansConsentement = s.comptes.inscrire({ role: 'pro', nom: 'Test', telephone: '+243000000555', commune: 'Lemba', email: '', consentement: false });
+    const sansConsentement = s.comptes.inscrire({ role: 'pro', nom: 'Test', telephone: '+243000000555', commune: 'Lemba', consentement: false });
     expect(sansConsentement.ok).toBe(false);
 
-    const r = s.comptes.inscrire({ role: 'pro', nom: 'Jean Test', telephone: '+243 000 000 555', commune: 'Lemba', email: 'jean@exemple.test', consentement: true });
+    const r = s.comptes.inscrire({ role: 'pro', nom: 'Jean Test', telephone: '+243 000 000 555', commune: 'Lemba', consentement: true });
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    const mail = s.socle.etat().boiteEnvoi[0];
-    expect(mail.canal).toBe('email');
-    expect(mail.corps).toContain(r.compte.codeActivation!);
-    expect(s.comptes.activerParCode(r.compte.id, '000000')).toBe(false);
-    expect(s.comptes.activerParCode(r.compte.id, r.compte.codeActivation!)).toBe(true);
-    expect(s.comptes.parId(r.compte.id)).toMatchObject({ statut: 'actif', emailConfirme: true, telephoneConfirme: false });
-    expect(s.profils.vue(r.compte.id)).toBeDefined();
-    expect(s.comptes.confirmerParWhatsApp(r.compte.id)).toBe(true);
-    expect(s.comptes.parId(r.compte.id)!.telephoneConfirme).toBe(true);
+    const id = r.compte.id;
+    expect(s.comptes.parId(id)).toMatchObject({ statut: 'a_activer', telephoneConfirme: false });
+
+    // Échec d'envoi (FA5) : réseau coupé, rien n'est envoyé ni mis en file.
+    s.reseau.couper();
+    expect(s.comptes.envoyerCode(id)).toBe('echec');
+    expect(s.socle.etat().fileAttente.length).toBe(0);
+    s.reseau.retablir();
+
+    expect(s.comptes.envoyerCode(id)).toBe('envoye');
+    const sms = s.socle.etat().boiteEnvoi[0];
+    expect(sms.canal).toBe('sms');
+    const premier = s.comptes.parId(id)!.otp!.code;
+    expect(sms.corps).toContain(premier);
+
+    expect(s.comptes.verifierCode(id, '000000')).toMatchObject({ ok: false, raison: 'faux' });
+    expect(s.comptes.parId(id)!.otp!.essais).toBe(1);
+
+    // Code expiré, puis renvoi : l'ancien code ne marche plus.
+    s.horloge.avancerJours(1);
+    expect(s.comptes.verifierCode(id, premier)).toMatchObject({ ok: false, raison: 'expire' });
+    expect(s.comptes.envoyerCode(id)).toBe('envoye');
+    const second = s.comptes.parId(id)!.otp!.code;
+    expect(second).not.toBe(premier);
+    expect(s.comptes.verifierCode(id, second)).toEqual({ ok: true });
+    expect(s.comptes.parId(id)).toMatchObject({ statut: 'actif', telephoneConfirme: true });
+    expect(s.comptes.parId(id)!.otp).toBeUndefined();
+    expect(s.profils.vue(id)).toBeDefined();
+    expect(s.comptes.exporter(id)['compte']).not.toHaveProperty('otp');
   });
 });
 

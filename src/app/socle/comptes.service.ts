@@ -1,17 +1,18 @@
 import { computed, inject, Injectable } from '@angular/core';
 import { BusEvenements } from './bus.service';
-import { Communication, NUMERO_SERVISUR } from './communication.service';
+import { Communication } from './communication.service';
 import { EtatSocleService } from './etat-socle';
 import { Commune } from './referentiel/communes';
-import { formatTelephone, normaliserTelephone } from './referentiel/telephone';
+import { normaliserTelephone } from './referentiel/telephone';
+import { Reseau } from './reseau.service';
 import {
   compteParTelephone,
   ErreursInscription,
-  genererCode,
   SaisieInscription,
   TEXTE_CONSENTEMENT,
   verifierInscription,
 } from './regles/comptes';
+import { creerOtp, OTP_DUREE_MINUTES, VerdictOtp, verifierOtp } from './regles/otp';
 import { Compte, Role } from './socle.modeles';
 
 export type ContributeurExport = (compteId: string) => Record<string, unknown>;
@@ -22,6 +23,7 @@ export class Comptes {
   private readonly socle = inject(EtatSocleService);
   private readonly bus = inject(BusEvenements);
   private readonly com = inject(Communication);
+  private readonly reseau = inject(Reseau);
   private readonly contributeurs: ContributeurExport[] = [];
 
   readonly tous = computed(() => this.socle.etat().comptes);
@@ -62,82 +64,56 @@ export class Comptes {
 
     const id = this.socle.id(saisie.role === 'pro' ? 'pro' : 'cli');
     const maintenant = this.socle.etat().horloge;
-    const email = saisie.email.trim() || undefined;
     const compte: Compte = {
       id,
       role: saisie.role,
       nom: saisie.nom.trim(),
       telephone: normaliserTelephone(saisie.telephone),
       commune: saisie.commune as Commune,
-      email,
       statut: 'a_activer',
-      emailConfirme: false,
       telephoneConfirme: false,
-      codeActivation: genererCode(Number(id.split('-')[1]) * 7919),
       consentement: { donne: true, date: maintenant, texte: TEXTE_CONSENTEMENT },
       creeLe: maintenant,
     };
     this.socle.modifier((s) => ({ ...s, comptes: [...s.comptes, compte] }));
     this.bus.publier({ type: 'CompteCree', compteId: id, role: saisie.role });
-    if (email) this.envoyerCodeParEmail(compte);
     return { ok: true, compte };
   }
 
-  envoyerCodeParEmail(compte: Compte): void {
-    if (!compte.email || !compte.codeActivation) return;
-    this.com.envoyer({
-      canal: 'email',
-      a: compte.email,
-      objet: 'Votre code Servisûr',
-      corps: `Bonjour ${compte.nom},\n\nVotre code d'activation est ${compte.codeActivation}.\nSaisissez-le dans l'application pour activer votre compte.`,
-    });
-  }
-
-  /** Activation par le code reçu par e-mail. */
-  activerParCode(compteId: string, code: string): boolean {
-    const c = this.parId(compteId);
-    if (!c || c.statut !== 'a_activer' || c.codeActivation !== code.trim()) return false;
-    this.majCompte(compteId, { statut: 'actif', emailConfirme: true });
-    this.notifierActivation(compteId);
-    return true;
-  }
-
   /**
-   * Activation (ou confirmation du numéro) par WhatsApp : l'utilisateur envoie le code
-   * depuis son WhatsApp au numéro de Servisûr. La réception est simulée.
+   * Envoie (ou renvoie) un code par SMS. FA5 : si l'envoi échoue (réseau coupé), l'utilisateur est
+   * prévenu et peut réessayer ; un code n'est jamais mis en file d'attente, il expirerait.
    */
-  confirmerParWhatsApp(compteId: string): boolean {
+  envoyerCode(compteId: string): 'envoye' | 'echec' | 'impossible' {
     const c = this.parId(compteId);
-    if (!c || c.statut === 'supprime' || c.statut === 'suspendu') return false;
-    const code = c.codeActivation ?? genererCode(Number(compteId.replace(/\D/g, '')) * 104729);
+    if (!c || c.statut === 'supprime' || c.statut === 'suspendu' || c.telephoneConfirme) return 'impossible';
+    if (!this.reseau.enLigne()) return 'echec';
+    const maintenant = this.socle.etat().horloge;
+    const graine = Number(compteId.replace(/\D/g, '') || '1') * 7919 + this.socle.etat().boiteEnvoi.length;
+    const otp = creerOtp(graine, maintenant);
+    this.majCompte(compteId, { otp });
     this.com.envoyer({
-      canal: 'whatsapp',
-      sens: 'entrant',
-      de: c.telephone,
-      a: NUMERO_SERVISUR,
-      objet: 'Message WhatsApp reçu par Servisûr',
-      corps: `SERVISUR ${code}`,
-    });
-    const etaitAActiver = c.statut === 'a_activer';
-    this.majCompte(compteId, { statut: 'actif', telephoneConfirme: true, codeActivation: code });
-    this.com.envoyer({
-      canal: 'whatsapp',
+      canal: 'sms',
       a: c.telephone,
-      objet: 'Numéro confirmé',
-      corps: `Servisûr : votre numéro ${formatTelephone(c.telephone)} est confirmé.`,
+      objet: 'Code de vérification Servisûr',
+      corps: `Servisûr : votre code est ${otp.code}. Il est valable ${OTP_DUREE_MINUTES} minutes. Ne le communiquez à personne.`,
     });
-    if (etaitAActiver) this.notifierActivation(compteId);
-    return true;
+    return 'envoye';
   }
 
-  /** Code à envoyer par WhatsApp, créé si besoin (professionnel déjà activé par e-mail). */
-  codePourWhatsApp(compteId: string): string {
+  /** Vérifie le code saisi : le compte est activé et le numéro confirmé (R1). */
+  verifierCode(compteId: string, saisie: string): VerdictOtp {
     const c = this.parId(compteId);
-    if (!c) return '';
-    if (c.codeActivation) return c.codeActivation;
-    const code = genererCode(Number(compteId.replace(/\D/g, '')) * 104729);
-    this.majCompte(compteId, { codeActivation: code });
-    return code;
+    if (!c) return { ok: false, raison: 'absent' };
+    const v = verifierOtp(c.otp, saisie, this.socle.etat().horloge);
+    if (!v.ok) {
+      if (v.raison === 'faux' && c.otp) this.majCompte(compteId, { otp: { ...c.otp, essais: c.otp.essais + 1 } });
+      return v;
+    }
+    const etaitAActiver = c.statut === 'a_activer';
+    this.majCompte(compteId, { statut: etaitAActiver ? 'actif' : c.statut, telephoneConfirme: true, otp: undefined });
+    if (etaitAActiver) this.com.notifier(compteId, 'Votre numéro est vérifié et votre compte activé. Bienvenue sur Servisûr.');
+    return v;
   }
 
   retirerConsentement(compteId: string): void {
@@ -152,7 +128,7 @@ export class Comptes {
   }
 
   supprimer(compteId: string): void {
-    this.majCompte(compteId, { statut: 'supprime', email: undefined, codeActivation: undefined });
+    this.majCompte(compteId, { statut: 'supprime', otp: undefined });
     this.bus.publier({ type: 'CompteSupprime', compteId });
     if (this.socle.etat().sessionCompteId === compteId) this.connecter(null);
   }
@@ -169,7 +145,7 @@ export class Comptes {
 
   exporter(compteId: string): Record<string, unknown> {
     const c = this.parId(compteId);
-    const { codeActivation: _code, ...compte } = c ?? ({} as Compte);
+    const { otp: _otp, ...compte } = c ?? ({} as Compte);
     const donnees: Record<string, unknown> = { compte };
     for (const contrib of this.contributeurs) Object.assign(donnees, contrib(compteId));
     return {
@@ -177,10 +153,6 @@ export class Comptes {
       exporteLe: this.socle.etat().horloge,
       ...donnees,
     };
-  }
-
-  private notifierActivation(compteId: string): void {
-    this.com.notifier(compteId, 'Votre compte est activé. Bienvenue sur Servisûr.');
   }
 
   private majCompte(compteId: string, champs: Partial<Compte>): void {

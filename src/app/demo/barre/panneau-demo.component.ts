@@ -21,13 +21,13 @@ import { Demo } from '../demo.service';
       </div>
       <div class="corps">
         @if (demo.panneau() === 'envoi') {
-          <p class="intro">E-mails et messages WhatsApp « envoyés » par la maquette. Rien ne part réellement.</p>
+          <p class="intro">Rôle de MessagePit : les SMS (codes de vérification) et les messages WhatsApp « envoyés » par la maquette. Rien ne part réellement.</p>
           @if (com.boiteEnvoi().length === 0) { <p class="intro">Aucun message.</p> }
           <ul class="liste-nue">
             @for (m of com.boiteEnvoi(); track m.id) {
               <li class="message">
                 <div class="meta">
-                  <span class="canal" [class.wa]="m.canal === 'whatsapp'">{{ m.canal === 'email' ? 'E-mail' : 'WhatsApp' }}{{ m.sens === 'entrant' ? ' reçu par Servisûr' : '' }}</span>
+                  <span class="canal" [class.wa]="m.canal === 'whatsapp'">{{ m.canal === 'sms' ? 'SMS' : 'WhatsApp' }}{{ m.sens === 'entrant' ? ' reçu par Servisûr' : '' }}</span>
                   <span>{{ m.date | dateFr: 'court' }} {{ m.date | dateFr: 'heure' }}</span>
                 </div>
                 <p class="adr">De {{ m.canal === 'whatsapp' ? (m.de | telephone) : m.de }} à {{ m.canal === 'whatsapp' ? (m.a | telephone) : m.a }}</p>

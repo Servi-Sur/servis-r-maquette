@@ -3,9 +3,11 @@ import { EtatSocleService } from './etat-socle';
 import { Canal, MessageSimule } from './socle.modeles';
 
 export const NUMERO_SERVISUR = '+243000000999';
-export const EMAIL_SERVISUR = 'ne-pas-repondre@servisur.exemple.test';
 
-/** Notifications internes et boîte d'envoi simulée (e-mails et WhatsApp). */
+/**
+ * Notifications internes et boîte d'envoi simulée. Elle joue le rôle de MessagePit, qui capte
+ * les SMS (codes OTP) en développement sur le vrai projet ; rien ne part réellement.
+ */
 @Injectable({ providedIn: 'root' })
 export class Communication {
   private readonly socle = inject(EtatSocleService);
@@ -36,7 +38,7 @@ export class Communication {
       id: this.socle.id('msg'),
       canal: m.canal,
       sens: m.sens ?? 'sortant',
-      de: m.de ?? (m.canal === 'email' ? EMAIL_SERVISUR : NUMERO_SERVISUR),
+      de: m.de ?? NUMERO_SERVISUR,
       a: m.a,
       objet: m.objet,
       corps: m.corps,

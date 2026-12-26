@@ -38,6 +38,7 @@ export function verifierAvis(
 }
 
 /** R6 : badge « vérifié » = numéro confirmé par WhatsApp ET dossier validé. */
-export function estVerifie(compte: Pick<Compte, 'telephoneConfirme'> | undefined, profil: Pick<ProfilPro, 'dossier'>): boolean {
-  return !!compte?.telephoneConfirme && profil.dossier.statut === 'valide';
+/** R6, FP11 : le badge vient du dossier validé par l'administrateur (le numéro est déjà vérifié par code, R1). */
+export function estVerifie(profil: Pick<ProfilPro, 'dossier'>): boolean {
+  return profil.dossier.statut === 'valide';
 }

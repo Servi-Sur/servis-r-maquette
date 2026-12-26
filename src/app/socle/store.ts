@@ -1,7 +1,7 @@
 import { computed, inject, Injectable, InjectionToken, Signal, signal } from '@angular/core';
 
 /** Incrémenter à chaque changement de forme des données : l'ancien état est alors ignoré. */
-export const VERSION_ETAT = 1;
+export const VERSION_ETAT = 2;
 export const CLE_STOCKAGE = 'servisur-maquette.etat';
 
 export interface DonneesApplication {

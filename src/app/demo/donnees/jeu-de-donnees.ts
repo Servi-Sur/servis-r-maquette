@@ -53,16 +53,16 @@ export function creerJeuDeDemo(): DonneesApplication {
   const consent = (date: string) => ({ donne: true, date, texte: TEXTE_CONSENTEMENT });
   const comptes: Compte[] = [
     {
-      id: ID_ADMIN, role: 'admin', nom: 'Sandrine Lokwa', telephone: tel(900), commune: 'Gombe', email: 'moderation@exemple.test',
-      statut: 'actif', emailConfirme: true, telephoneConfirme: true, consentement: consent('2025-01-05T09:00'), creeLe: '2025-01-05T09:00',
+      id: ID_ADMIN, role: 'admin', nom: 'Sandrine Lokwa', telephone: tel(900), commune: 'Gombe',
+      statut: 'actif', telephoneConfirme: true, consentement: consent('2025-01-05T09:00'), creeLe: '2025-01-05T09:00',
     },
     ...CLIENTS.map<Compte>((c) => ({
-      id: c.id, role: 'client', nom: c.nom, telephone: tel(c.n), commune: c.commune, email: c.email, statut: 'actif',
-      emailConfirme: !!c.email, telephoneConfirme: !c.email, consentement: consent(c.creeLe), creeLe: c.creeLe,
+      id: c.id, role: 'client', nom: c.nom, telephone: tel(c.n), commune: c.commune, statut: 'actif',
+      telephoneConfirme: true, consentement: consent(c.creeLe), creeLe: c.creeLe,
     })),
     ...PROS.map<Compte>((p) => ({
-      id: p.id, role: 'pro', nom: p.nom, telephone: tel(p.n), commune: p.commune, email: p.email, statut: p.statutCompte ?? 'actif',
-      emailConfirme: !!p.email, telephoneConfirme: p.telephoneConfirme, consentement: consent(p.creeLe), creeLe: p.creeLe,
+      id: p.id, role: 'pro', nom: p.nom, telephone: tel(p.n), commune: p.commune, statut: p.statutCompte ?? 'actif',
+      telephoneConfirme: true, consentement: consent(p.creeLe), creeLe: p.creeLe,
     })),
   ];
   const compte = (id: string) => comptes.find((c) => c.id === id)!;
@@ -312,8 +312,8 @@ export function creerJeuDeDemo(): DonneesApplication {
     { id: 'notif-s3', compteId: 'pro-10', texte: "Votre dossier est refusé. Motif : Pièce d'identité illisible : merci d'envoyer une photo nette de la carte d'électeur.", lien: '/espace-pro/verification', date: '2027-03-02T16:00', lue: false },
   ];
   const boiteEnvoi: MessageSimule[] = [
-    { id: 'msg-s1', canal: 'email', sens: 'sortant', de: 'ne-pas-repondre@servisur.exemple.test', a: 'joel.kanku@exemple.test', objet: 'Votre code Servisûr', corps: "Bonjour Joël Kanku,\n\nVotre code d'activation est 482913.\nSaisissez-le dans l'application pour activer votre compte.", date: '2027-02-26T16:01' },
-    { id: 'msg-s2', canal: 'whatsapp', sens: 'entrant', de: tel(3), a: tel(999), objet: 'Message WhatsApp reçu par Servisûr', corps: 'SERVISUR 731205', date: '2026-11-02T08:07' },
+    { id: 'msg-s1', canal: 'sms', sens: 'sortant', de: tel(999), a: tel(13), objet: 'Code de vérification Servisûr', corps: 'Servisûr : votre code est 482913. Il est valable 10 minutes. Ne le communiquez à personne.', date: '2027-02-26T16:01' },
+    { id: 'msg-s2', canal: 'sms', sens: 'sortant', de: tel(999), a: tel(3), objet: 'Code de vérification Servisûr', corps: 'Servisûr : votre code est 731205. Il est valable 10 minutes. Ne le communiquez à personne.', date: '2026-11-02T08:06' },
   ];
 
   const socle: EtatSocle = {

@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { Comptes } from '../../socle/comptes.service';
 import { Horloge } from '../../socle/horloge.service';
 import { formatDuree } from '../../socle/temps';
@@ -30,7 +29,7 @@ const STATUTS = {
 @Component({
   selector: 'app-pro-verification',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icone, DateFrPipe, BadgeVerification],
+  imports: [FormsModule, Icone, DateFrPipe, BadgeVerification],
   template: `
     @if (vue(); as v) {
       <div class="pile">
@@ -40,12 +39,8 @@ const STATUTS = {
           <h2 id="t-cond">Pour obtenir le badge « vérifié »</h2>
           <ul class="liste-nue pile-petite">
             <li class="condition">
-              <span class="pastille" [class.ton-vert]="v.compte.telephoneConfirme" [class.ton-ocre]="!v.compte.telephoneConfirme">
-                <app-icone [nom]="v.compte.telephoneConfirme ? 'check' : 'attention'" [taille]="14" />{{ v.compte.telephoneConfirme ? 'Fait' : 'À faire' }}</span>
-              <span>Numéro confirmé par WhatsApp</span>
-              @if (!v.compte.telephoneConfirme) {
-                <a class="btn btn-primaire" [routerLink]="['/compte/activation', v.compte.id]" data-test="confirmer-whatsapp">Confirmer mon numéro</a>
-              }
+              <span class="pastille ton-vert"><app-icone nom="check" [taille]="14" />Fait</span>
+              <span>Numéro vérifié par code SMS à l'inscription</span>
             </li>
             <li class="condition">
               <span class="pastille" [class.ton-vert]="v.profil.dossier.statut === 'valide'" [class.ton-ocre]="v.profil.dossier.statut !== 'valide'">

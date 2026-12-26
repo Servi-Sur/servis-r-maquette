@@ -55,7 +55,7 @@ import { Profils } from '../services/profils.service';
             <h2 id="t-detail">{{ v.compte.nom }}</h2>
             <dl class="details">
               <dt>Métiers</dt><dd>{{ metiers(v.profil.metiers) }}</dd>
-              <dt>Téléphone</dt><dd>{{ v.compte.telephone | telephone }} {{ v.compte.telephoneConfirme ? '(confirmé par WhatsApp)' : '(non confirmé)' }}</dd>
+              <dt>Téléphone</dt><dd>{{ v.compte.telephone | telephone }} {{ v.compte.telephoneConfirme ? '(vérifié par code SMS)' : '(non vérifié)' }}</dd>
               <dt>Commune</dt><dd>{{ v.compte.commune }}</dd>
               <dt>Envoyé le</dt><dd>{{ v.profil.dossier.soumisLe | dateFr: 'dateHeure' }}</dd>
               @if (echeance(); as e) { <dt>Échéance</dt><dd>{{ e.echeance | dateFr: 'dateHeure' }} ({{ e.restant < 0 ? 'délai dépassé' : 'reste ' + formatDuree(e.restant) + ' ouvrées' }})</dd> }

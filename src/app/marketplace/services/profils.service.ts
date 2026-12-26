@@ -36,7 +36,7 @@ export class Profils {
           profil,
           compte,
           reputation: calculerReputation(profil.compteId, prestations, avis),
-          verifie: estVerifie(compte, profil),
+          verifie: estVerifie(profil),
           visible: compte.statut === 'actif' && compte.consentement.donne && !profil.retire && profil.metiers.length > 0,
         };
       })

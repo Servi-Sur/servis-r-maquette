@@ -44,13 +44,6 @@ const CLE = 'inscription';
           @if (erreurs().commune) { <span id="commune-err" class="erreur">{{ erreurs().commune }}</span> }
         </div>
         <div class="champ">
-          <label for="email">E-mail (facultatif)</label>
-          <span class="aide" id="email-aide">Pour recevoir votre code. Sans e-mail, vous activerez votre compte par WhatsApp.</span>
-          <input id="email" name="email" type="email" autocomplete="email" [(ngModel)]="s.email" (ngModelChange)="garder()"
-            [attr.aria-invalid]="!!erreurs().email" aria-describedby="email-aide email-err" />
-          @if (erreurs().email) { <span id="email-err" class="erreur">{{ erreurs().email }}</span> }
-        </div>
-        <div class="champ">
           <label class="case">
             <input type="checkbox" name="consentement" [(ngModel)]="s.consentement" (ngModelChange)="garder()"
               [attr.aria-invalid]="!!erreurs().consentement" aria-describedby="consent-err" />
@@ -58,6 +51,7 @@ const CLE = 'inscription';
           </label>
           @if (erreurs().consentement) { <span id="consent-err" class="erreur">{{ erreurs().consentement }}</span> }
         </div>
+        <p class="aide">Nous vous enverrons un code par SMS pour vérifier votre numéro.</p>
         <button type="submit" class="btn btn-primaire btn-bloc">Créer mon compte</button>
         <p class="centre">Déjà inscrit ? <a routerLink="/compte/connexion">Se connecter</a></p>
       </form>
@@ -72,7 +66,7 @@ export class InscriptionPage {
   protected readonly texteConsentement = TEXTE_CONSENTEMENT;
   protected readonly erreurs = signal<ErreursInscription>({});
   protected s: SaisieInscription = this.brouillons.lire<SaisieInscription>(CLE) ?? {
-    role: 'client', nom: '', telephone: '', commune: '', email: '', consentement: false,
+    role: 'client', nom: '', telephone: '', commune: '', consentement: false,
   };
 
   protected garder(): void {

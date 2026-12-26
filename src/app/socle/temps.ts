@@ -44,6 +44,12 @@ export function ajouterJours(h: Horodatage, n: number): Horodatage {
   return depuisDate(d);
 }
 
+export function ajouterMinutes(h: Horodatage, n: number): Horodatage {
+  const d = versDate(h);
+  d.setMinutes(d.getMinutes() + n);
+  return depuisDate(d);
+}
+
 export function ajouterHeures(h: Horodatage, n: number): Horodatage {
   const d = versDate(h);
   d.setHours(d.getHours() + n);

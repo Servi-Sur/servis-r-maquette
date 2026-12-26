@@ -54,9 +54,7 @@ export class Moderation {
     }));
     const texte =
       decision === 'valide'
-        ? v.compte.telephoneConfirme
-          ? 'Votre dossier est validé. Le badge « vérifié » apparaît sur votre fiche.'
-          : 'Votre dossier est validé. Confirmez votre numéro par WhatsApp pour obtenir le badge « vérifié ».'
+        ? 'Votre dossier est validé. Le badge « vérifié » apparaît sur votre fiche.'
         : `Votre dossier est refusé. Motif : ${motif}`;
     this.com.notifier(proCompteId, texte, '/espace-pro/verification');
     this.com.envoyer({ canal: 'whatsapp', a: v.compte.telephone, objet: 'Vérification de votre dossier', corps: `Servisûr : ${texte}` });

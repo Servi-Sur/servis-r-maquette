@@ -1,4 +1,5 @@
 import { Commune } from './referentiel/communes';
+import { CodeOtp } from './regles/otp';
 import { Horodatage } from './temps';
 
 export type Role = 'client' | 'pro' | 'admin';
@@ -19,18 +20,17 @@ export interface Compte {
   nom: string;
   telephone: string;
   commune: Commune;
-  email?: string;
   statut: StatutCompte;
-  /** Activation faite par e-mail (code saisi). */
-  emailConfirme: boolean;
-  /** Numéro confirmé par l'envoi du code depuis WhatsApp (R1, R6). */
+  /** Numéro vérifié par le code à usage unique (R1, FA7). */
   telephoneConfirme: boolean;
-  codeActivation?: string;
+  /** Code en cours, jamais exporté. */
+  otp?: CodeOtp;
   consentement: Consentement;
   creeLe: Horodatage;
 }
 
-export type Canal = 'email' | 'whatsapp';
+/** sms : codes OTP (captés par MessagePit en développement) ; whatsapp : rappels et partages simulés. */
+export type Canal = 'sms' | 'whatsapp';
 
 export interface MessageSimule {
   id: string;

@@ -47,8 +47,7 @@ import { Signaler } from '../ui/signaler.component';
             <div class="encart encart-ocre" role="note">
               <p class="gras" style="margin:0">Professionnel non vérifié</p>
               <p class="petit" style="margin:0">
-                {{ !v.compte.telephoneConfirme ? 'Son numéro n\\'est pas confirmé par WhatsApp.' : '' }}
-                {{ v.profil.dossier.statut !== 'valide' ? 'Son identité et ses qualifications n\\'ont pas encore été contrôlées par Servisûr.' : '' }}
+                Son identité et ses qualifications n'ont pas encore été contrôlées par Servisûr.
                 Soyez prudent et ne versez aucun acompte.
               </p>
             </div>
