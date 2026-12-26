@@ -7,7 +7,9 @@
     "build": "ng build",
     "test": "ng test --watch=false",
     "check:frontieres": "node scripts/verifier-frontieres.mjs",
-    "watch": "ng build --watch --configuration development"
+    "watch": "ng build --watch --configuration development",
+    "test:e2e": "playwright test",
+    "servir:sous-dossier": "node scripts/servir-sous-dossier.mjs"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
@@ -25,6 +27,7 @@
     "@angular/build": "^22.3.2",
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.0",
+    "@playwright/test": "^1.66.1",
     "jsdom": "^31.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",

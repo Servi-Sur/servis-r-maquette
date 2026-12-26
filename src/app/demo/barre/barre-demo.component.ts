@@ -85,7 +85,7 @@ import { PanneauDemo } from './panneau-demo.component';
     .bd.fort { border-color: var(--ocre); }
     .pastille-bd { background: #4a5357; border-radius: 999px; padding: 0 7px; font-size: .75rem; }
     .bd[aria-pressed='true'] .pastille-bd { background: #d9dddb; }
-    .horloge { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; text-transform: capitalize; }
+    .horloge { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
     .groupe { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
     .replier { margin-left: auto; }
     .role-select select { min-height: 44px; background: #2f3539; color: #fff; border: 1px solid #5b6468; border-radius: 6px; padding: 4px 8px; font: inherit; }
