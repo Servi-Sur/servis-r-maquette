@@ -37,10 +37,55 @@ export function verifierLignes(lignes: readonly LigneDocument[]): string | null 
 
 const TRANSITIONS_DEVIS: Record<StatutDevis, StatutDevis[]> = {
   brouillon: ['envoye'],
-  envoye: ['accepte', 'refuse'],
+  envoye: ['accepte', 'refuse', 'modification_demandee'],
   accepte: [],
   refuse: [],
+  // Version remplacée : plus aucune réponse possible, elle reste seulement consultable (R19).
+  modification_demandee: [],
 };
+
+/** Commentaire obligatoire pour demander une modification (R19). */
+export const COMMENTAIRE_MIN = 5;
+
+export function verifierCommentaireModification(commentaire: string): string | null {
+  return commentaire.trim().length >= COMMENTAIRE_MIN ? null : 'Expliquez ce qu\'il faut modifier (quelques mots au moins).';
+}
+
+export function versionDe(d: Pick<Devis, 'version'>): number {
+  return d.version ?? 1;
+}
+
+/** Seule la version envoyée et non remplacée peut être acceptée, refusée ou modifiée (R19). */
+export function devisAttendReponse(d: Pick<Devis, 'statut' | 'remplacePar'>): boolean {
+  return d.statut === 'envoye' && !d.remplacePar;
+}
+
+/** On ne crée une nouvelle version qu'après une demande de modification, une seule fois. */
+export function peutCreerVersion(d: Pick<Devis, 'statut' | 'remplacePar'>): boolean {
+  return d.statut === 'modification_demandee' && !d.remplacePar;
+}
+
+/**
+ * R19 : nouvelle version d'un devis dont le client a demandé la modification. Brouillon repris
+ * de l'ancienne (même numéro, version + 1) ; l'ancienne reste consultable et ne peut plus être acceptée.
+ */
+export function nouvelleVersion(ancienne: Devis, id: string, maintenant: Horodatage): { ancienne: Devis; nouvelle: Devis } {
+  if (!peutCreerVersion(ancienne)) throw new Error('Une nouvelle version suit une demande de modification.');
+  const nouvelle: Devis = {
+    id,
+    proCompteId: ancienne.proCompteId,
+    numero: ancienne.numero,
+    ficheId: ancienne.ficheId,
+    objet: ancienne.objet,
+    lignes: ancienne.lignes.map((l) => ({ ...l })),
+    devise: ancienne.devise,
+    statut: 'brouillon',
+    creeLe: maintenant,
+    version: versionDe(ancienne) + 1,
+    remplaceId: ancienne.id,
+  };
+  return { ancienne: { ...ancienne, remplacePar: id }, nouvelle };
+}
 
 export function devisPeutPasser(de: StatutDevis, vers: StatutDevis): boolean {
   return TRANSITIONS_DEVIS[de].includes(vers);

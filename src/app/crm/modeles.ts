@@ -36,7 +36,8 @@ export interface RendezVous {
   rappelEnvoye: boolean;
 }
 
-export type StatutDevis = 'brouillon' | 'envoye' | 'accepte' | 'refuse';
+/** modification_demandee : le client a demandé une modification ; cette version ne peut plus être acceptée (R19). */
+export type StatutDevis = 'brouillon' | 'envoye' | 'accepte' | 'refuse' | 'modification_demandee';
 
 export interface Devis {
   id: string;
@@ -51,6 +52,14 @@ export interface Devis {
   envoyeLe?: Horodatage;
   reponse?: { date: Horodatage; par: 'client' | 'pro' };
   factureId?: string;
+  /** R19 : version du devis (1 si absent). Les versions d'un même devis gardent le même numéro. */
+  version?: number;
+  /** Version précédente, remplacée par celle-ci. */
+  remplaceId?: string;
+  /** Version suivante : celle-ci reste consultable, en lecture seule. */
+  remplacePar?: string;
+  /** Commentaire du client qui a demandé la modification (obligatoire). */
+  modification?: { commentaire: string; date: Horodatage; par: 'client' | 'pro' };
 }
 
 export interface Facture {

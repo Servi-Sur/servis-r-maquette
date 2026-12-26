@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AccesRefuse } from '../../socle/ui/acces-refuse.component';
 import { Icone } from '../../socle/ui/icone.component';
 import { DateFrPipe, MontantPipe, TelephonePipe } from '../../socle/ui/pipes';
 import { Retours } from '../../socle/ui/retours.service';
-import { totalLignes } from '../regles/documents';
+import { totalLignes, versionDe } from '../regles/documents';
 import { Crm } from '../services/crm.service';
 import { StatutDevisComponent } from '../ui/statuts.component';
 
@@ -12,7 +13,7 @@ import { StatutDevisComponent } from '../ui/statuts.component';
 @Component({
   selector: 'app-devis-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, AccesRefuse, Icone, DateFrPipe, MontantPipe, TelephonePipe, StatutDevisComponent],
+  imports: [FormsModule, RouterLink, AccesRefuse, Icone, DateFrPipe, MontantPipe, TelephonePipe, StatutDevisComponent],
   template: `
     @switch (acces().statut) {
       @case ('refuse') { <app-acces-refuse message="Ce devis appartient à un autre professionnel." retour="/espace-pro/devis" /> }
@@ -21,7 +22,20 @@ import { StatutDevisComponent } from '../ui/statuts.component';
         @if (d(); as d) {
           <div class="pile">
             <p class="fil"><a routerLink="/espace-pro/devis">Devis et factures</a></p>
-            <div class="titre-page"><h1>Devis {{ d.numero }}</h1><app-statut-devis [devis]="d" /></div>
+            <div class="titre-page"><h1>Devis {{ d.numero }}@if (version() > 1) { <span class="discret"> (version {{ version() }})</span> }</h1><app-statut-devis [devis]="d" /></div>
+            @if (d.remplacePar) {
+              <p class="encart encart-bleu" role="note" data-test="ancienne-version">Ancienne version, en lecture seule : elle ne peut plus être acceptée.
+                <a [routerLink]="['/espace-pro/devis', d.remplacePar]">Voir la version suivante</a></p>
+            }
+            @if (d.modification; as m) {
+              <section class="encart encart-ocre pile-petite" aria-labelledby="t-modif" data-test="commentaire-modification">
+                <h2 id="t-modif" style="margin:0;font-size:1.05rem">Modification demandée {{ m.par === 'client' ? 'par le client' : '(déclarée par vous)' }} le {{ m.date | dateFr: 'dateHeure' }}</h2>
+                <p style="margin:0">« {{ m.commentaire }} »</p>
+              </section>
+            }
+            @if (d.remplaceId) {
+              <p class="petit">Cette version remplace <a [routerLink]="['/espace-pro/devis', d.remplaceId]">la version {{ version() - 1 }}</a>, qui reste consultable.</p>
+            }
             <section class="carte pile-petite">
               <dl class="details">
                 <dt>Client</dt><dd><a [routerLink]="['/espace-pro/clients', d.ficheId]">{{ fiche()?.nom ?? 'Client supprimé' }}</a> {{ fiche()?.clientCompteId ? '(a un compte Servisûr)' : '(hors plateforme)' }}</dd>
@@ -52,11 +66,18 @@ import { StatutDevisComponent } from '../ui/statuts.component';
                 }
                 @case ('envoye') {
                   @if (fiche()?.clientCompteId) {
-                    <p class="encart encart-bleu petit" style="margin:0">En attente : le client accepte ou refuse depuis son espace Servisûr.</p>
+                    <p class="encart encart-bleu petit" style="margin:0">En attente : le client accepte, refuse ou demande une modification depuis son espace Servisûr.</p>
                   } @else {
-                    <p class="petit" style="margin:0">Client hors plateforme : déclarez sa réponse.</p>
+                    <p class="petit" style="margin:0">Client hors plateforme : enregistrez sa réponse.</p>
                     <button type="button" class="btn btn-primaire" (click)="declarer(true)">Le client a accepté</button>
                     <button type="button" class="btn btn-danger" (click)="declarer(false)">Le client a refusé</button>
+                    <button type="button" class="btn" (click)="saisieModif.set(!saisieModif())" [attr.aria-expanded]="saisieModif()">Le client demande une modification</button>
+                  }
+                }
+                @case ('modification_demandee') {
+                  @if (!d.remplacePar) {
+                    <button type="button" class="btn btn-primaire" (click)="nouvelleVersion()" data-test="nouvelle-version"><app-icone nom="crayon" />Créer la version {{ version() + 1 }}</button>
+                    <p class="aide" style="margin:0">Les lignes sont reprises : modifiez-les puis envoyez. Cette version-ci reste consultable.</p>
                   }
                 }
                 @case ('accepte') {
@@ -72,6 +93,17 @@ import { StatutDevisComponent } from '../ui/statuts.component';
                 <a class="btn btn-neutre" [routerLink]="['/espace-pro/partage', 'devis', id()]" data-test="partager-whatsapp"><app-icone nom="partager" />Partager sur WhatsApp</a>
               }
             </section>
+            @if (saisieModif() && d.statut === 'envoye') {
+              <form class="carte pile-petite" (ngSubmit)="declarerModification()" aria-labelledby="t-decl">
+                <h2 id="t-decl" style="font-size:1.05rem;margin:0">Modification demandée par le client</h2>
+                <div class="champ">
+                  <label for="commentaire-modif">Ce que le client demande (obligatoire)</label>
+                  <textarea id="commentaire-modif" name="commentaire" [(ngModel)]="commentaire" [attr.aria-invalid]="!!erreurModif()" aria-describedby="err-modif"></textarea>
+                  @if (erreurModif()) { <span id="err-modif" class="erreur">{{ erreurModif() }}</span> }
+                </div>
+                <button type="submit" class="btn btn-primaire">Enregistrer la demande</button>
+              </form>
+            }
           </div>
         }
       }
@@ -87,6 +119,29 @@ export class DevisDetailPage {
   protected readonly d = computed(() => (this.acces().statut === 'ok' ? (this.acces() as { valeur: ReturnType<Crm['devis']>[number] }).valeur : null));
   protected readonly fiche = computed(() => this.crm.fiches().find((f) => f.id === this.d()?.ficheId));
   protected readonly total = computed(() => totalLignes(this.d()?.lignes ?? []));
+  protected readonly version = computed(() => (this.d() ? versionDe(this.d()!) : 1));
+  protected readonly saisieModif = signal(false);
+  protected readonly erreurModif = signal('');
+  protected commentaire = '';
+
+  protected nouvelleVersion(): void {
+    const r = this.crm.creerNouvelleVersion(this.id());
+    if (!r.ok) {
+      this.retours.afficher(r.raison, 'erreur');
+      return;
+    }
+    this.retours.afficher(`Version ${r.devis.version} créée en brouillon : modifiez-la puis envoyez-la.`);
+    void this.router.navigate(['/espace-pro/devis', r.devis.id, 'modifier']);
+  }
+
+  protected declarerModification(): void {
+    const err = this.crm.declarerModification(this.id(), this.commentaire);
+    this.erreurModif.set(err ?? '');
+    if (err) return;
+    this.saisieModif.set(false);
+    this.commentaire = '';
+    this.retours.afficher('Demande de modification enregistrée. Créez la nouvelle version.');
+  }
 
   protected async envoyer(): Promise<void> {
     const avecCompte = !!this.fiche()?.clientCompteId;

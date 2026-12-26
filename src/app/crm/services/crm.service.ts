@@ -13,7 +13,7 @@ import { Devis, EtatCrm, Facture, FicheClient, LienPartage, ParametresPro, Rende
 import { ApercuLien, apercuLien, lienReutilisable, lienValide, messagePrerempli, nouveauLien } from '../regles/partage';
 import { VueDocument, vueDevis, vueFacture } from '../regles/vue-document';
 import { Acces, filtrerPourPro, lirePourPro } from '../regles/acces';
-import { devisModifiable, devisPeutPasser, devisVersFacture, encaisser, formatMontant, prochainNumero, totalLignes, verifierLignes } from '../regles/documents';
+import { devisAttendReponse, devisModifiable, devisPeutPasser, devisVersFacture, encaisser, nouvelleVersion, peutCreerVersion, prochainNumero, totalLignes, verifierCommentaireModification, verifierLignes, versionDe } from '../regles/documents';
 import { integrerDemandeAcceptee, ResultatIntegration, verifierAjoutManuel } from '../regles/fiches';
 import { rappelsDus } from '../regles/planning';
 
@@ -319,7 +319,8 @@ export class Crm {
     const pro = this.comptes.parId(d.proCompteId);
     if (fiche?.clientCompteId) {
       this.bus.publier({ type: 'DevisEnvoye', document: this.versDocument({ ...d, statut: 'envoye', envoyeLe: maintenant }, fiche.clientCompteId) });
-      this.com.notifier(fiche.clientCompteId, `${pro?.nom} vous a envoyé le devis ${d.numero}.`, '/mes-documents');
+      const v = versionDe(d) > 1 ? ` (version ${versionDe(d)})` : '';
+      this.com.notifier(fiche.clientCompteId, `${pro?.nom} vous a envoyé le devis ${d.numero}${v}.`, `/mes-documents?devis=${d.id}`);
     }
     // Client hors plateforme : le professionnel le partage lui-même sur WhatsApp (R15).
     return null;
@@ -327,17 +328,29 @@ export class Crm {
 
   /** Réponse déclarée par le professionnel pour un client hors plateforme. */
   declarerReponseDevis(id: string, accepte: boolean): string | null {
+    const err = this.verifierDeclaration(id);
+    return err ?? this.repondreDevis(id, accepte, 'pro');
+  }
+
+  /** Client hors plateforme : le professionnel enregistre sa demande de modification (R19). */
+  declarerModification(id: string, commentaire: string): string | null {
+    const err = this.verifierDeclaration(id);
+    return err ?? this.recevoirModification(id, commentaire, 'pro');
+  }
+
+  private verifierDeclaration(id: string): string | null {
     const a = this.unDevis(id);
     if (a.statut !== 'ok') return 'Accès refusé.';
     const fiche = this.etat().fiches.find((f) => f.id === a.valeur.ficheId);
     if (fiche?.clientCompteId) return 'Ce client a un compte : c\'est à lui de répondre depuis son espace.';
-    return this.repondreDevis(id, accepte, 'pro');
+    return null;
   }
 
-  /** Réponse du client depuis son espace (reçue par événement). */
+  /** Réponse du client depuis son espace (reçue par événement). Une ancienne version ne peut pas être acceptée (R19). */
   repondreDevis(id: string, accepte: boolean, par: 'client' | 'pro'): string | null {
     const d = this.etat().devis.find((x) => x.id === id);
     if (!d) return 'Devis introuvable.';
+    if (d.remplacePar) return 'Cette version a été remplacée : seule la dernière version peut recevoir une réponse.';
     const vers = accepte ? 'accepte' : 'refuse';
     if (!devisPeutPasser(d.statut, vers)) return 'Ce devis a déjà reçu une réponse.';
     this.majDevis(id, { statut: vers, reponse: { date: this.horloge.maintenant(), par } });
@@ -345,6 +358,32 @@ export class Crm {
       this.com.notifier(d.proCompteId, `${this.nomFiche(d.ficheId)} a ${accepte ? 'accepté' : 'refusé'} le devis ${d.numero}.`, `/espace-pro/devis/${d.id}`);
     }
     return null;
+  }
+
+  /** R19 : demande de modification, avec commentaire obligatoire. Le professionnel crée ensuite une nouvelle version. */
+  recevoirModification(id: string, commentaire: string, par: 'client' | 'pro'): string | null {
+    const d = this.etat().devis.find((x) => x.id === id);
+    if (!d) return 'Devis introuvable.';
+    const err = verifierCommentaireModification(commentaire);
+    if (err) return err;
+    if (!devisAttendReponse(d)) return 'Ce devis a déjà reçu une réponse.';
+    const maintenant = this.horloge.maintenant();
+    this.majDevis(id, { statut: 'modification_demandee', reponse: { date: maintenant, par }, modification: { commentaire: commentaire.trim(), date: maintenant, par } });
+    if (par === 'client') {
+      this.com.notifier(d.proCompteId, `${this.nomFiche(d.ficheId)} demande une modification du devis ${d.numero} : « ${commentaire.trim()} »`, `/espace-pro/devis/${d.id}`);
+    }
+    return null;
+  }
+
+  /** R19 : crée la version suivante (brouillon) d'un devis dont la modification est demandée. */
+  creerNouvelleVersion(id: string): { ok: true; devis: Devis } | { ok: false; raison: string } {
+    const a = this.unDevis(id);
+    if (a.statut !== 'ok') return { ok: false, raison: 'Accès refusé.' };
+    if (a.valeur.remplacePar) return { ok: true, devis: this.etat().devis.find((d) => d.id === a.valeur.remplacePar)! };
+    if (!peutCreerVersion(a.valeur)) return { ok: false, raison: 'Une nouvelle version suit une demande de modification du client.' };
+    const { ancienne, nouvelle } = nouvelleVersion(a.valeur, `${a.valeur.id}-v${versionDe(a.valeur) + 1}`, this.horloge.maintenant());
+    this.crm.modifier((e) => ({ ...e, devis: [...e.devis.map((d) => (d.id === ancienne.id ? ancienne : d)), nouvelle] }));
+    return { ok: true, devis: nouvelle };
   }
 
   /** R10 : le devis accepté devient une facture, sans ressaisie. */
@@ -402,7 +441,6 @@ export class Crm {
     this.crm.modifier((e) => remplacerParametres(e, params));
   }
 
-  /** Partage WhatsApp simulé : le message est déposé dans la boîte d'envoi de la démo. */
   /**
    * R15 : prépare le partage WhatsApp d'un document du professionnel connecté. Crée un lien temporaire
    * (ou réutilise celui qui est encore valide) et le message prérempli, que le professionnel relit.
@@ -484,6 +522,7 @@ export class Crm {
       total: totalLignes(d.lignes),
       date: estFacture ? d.emiseLe : (d.envoyeLe ?? d.creeLe),
       statut: estFacture ? (d.encaisseLe ? 'encaissee' : 'emise') : d.statut,
+      ...(estFacture ? {} : { version: versionDe(d), remplaceId: d.remplaceId }),
     };
   }
 }

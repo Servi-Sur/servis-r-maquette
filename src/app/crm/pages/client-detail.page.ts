@@ -63,7 +63,7 @@ import { StatutDevisComponent, StatutRdvComponent } from '../ui/statuts.componen
                 @if (devis().length === 0) { <p class="discret">Aucun devis.</p> }
                 <ul class="liste-nue liste-lignes">
                   @for (d of devis(); track d.id) {
-                    <li class="ligne"><a [routerLink]="['/espace-pro/devis', d.id]">{{ d.numero }}</a><span class="nombre">{{ total(d.lignes) | montant: d.devise }}</span><app-statut-devis [devis]="d" /></li>
+                    <li class="ligne"><a [routerLink]="['/espace-pro/devis', d.id]">{{ d.numero }}{{ (d.version ?? 1) > 1 ? ' v' + d.version : '' }}</a><span class="nombre">{{ total(d.lignes) | montant: d.devise }}</span><app-statut-devis [devis]="d" /></li>
                   }
                 </ul>
               </section>

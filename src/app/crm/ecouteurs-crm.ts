@@ -21,8 +21,9 @@ export class EcouteursCrm {
     this.bus.abonner('DemandeAnnulee', (e) => this.crm.majRdvDeDemande(e.demandeId, 'annule'));
     this.bus.abonner('PrestationRealisee', (e) => this.crm.majRdvDeDemande(e.demandeId, 'termine'));
     this.bus.abonner('PrestationConfirmee', (e) => this.crm.majRdvDeDemande(e.demandeId, 'termine'));
-    this.bus.abonner('DevisAccepteParClient', (e) => this.crm.repondreDevis(e.devisId, true, 'client'));
-    this.bus.abonner('DevisRefuseParClient', (e) => this.crm.repondreDevis(e.devisId, false, 'client'));
+    this.bus.abonner('DevisAccepte', (e) => this.crm.repondreDevis(e.devisId, true, 'client'));
+    this.bus.abonner('DevisRefuse', (e) => this.crm.repondreDevis(e.devisId, false, 'client'));
+    this.bus.abonner('ModificationDemandee', (e) => this.crm.recevoirModification(e.devisId, e.commentaire, 'client'));
     this.bus.abonner('HorlogeAvancee', () => this.crm.verifierRappels());
     // Le client supprime son compte : les fiches des professionnels restent les leurs (R7), mais le lien au compte est retiré.
     this.bus.abonner('CompteSupprime', (e) => {

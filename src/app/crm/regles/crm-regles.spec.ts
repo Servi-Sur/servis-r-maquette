@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { EvenementDe } from '../../socle/evenements';
 import { Devis, EtatCrm, Facture } from '../modeles';
 import { filtrerPourPro, lirePourPro } from './acces';
-import { devisPeutPasser, devisVersFacture, encaisser, prochainNumero, totalLignes, verifierLignes } from './documents';
+import { devisAttendReponse, devisPeutPasser, devisVersFacture, encaisser, nouvelleVersion, peutCreerVersion, prochainNumero, totalLignes, verifierLignes } from './documents';
 import { integrerDemandeAcceptee, verifierAjoutManuel } from './fiches';
 import { rappelsDus, semaine } from './planning';
 import { revenusParMois, totauxParDevise } from './revenus';
@@ -178,5 +178,30 @@ describe('Planning et rappel la veille (FP7)', () => {
     const s = semaine([rdv('r', '2027-03-24T10:00')], '2027-03-26T09:00');
     expect(s.map((j) => j.jour.slice(0, 10))).toEqual(['2027-03-22', '2027-03-23', '2027-03-24', '2027-03-25', '2027-03-26', '2027-03-27', '2027-03-28']);
     expect(s[2].rdvs).toHaveLength(1);
+  });
+});
+
+
+describe('Versions du devis (R19)', () => {
+  const v1 = {
+    id: 'dv1', proCompteId: 'A', numero: 'D-2027-0001', ficheId: 'f', objet: 'Prises', devise: 'CDF' as const,
+    lignes: [{ libelle: 'Prise', quantite: 2, prixUnitaire: 7000 }], statut: 'envoye' as const, creeLe: '2027-03-20T10:00',
+  };
+
+  it('envoyé : modification possible ; modification demandée : plus aucune réponse', () => {
+    expect(devisPeutPasser('envoye', 'modification_demandee')).toBe(true);
+    expect(devisPeutPasser('modification_demandee', 'accepte')).toBe(false);
+    expect(devisPeutPasser('modification_demandee', 'refuse')).toBe(false);
+  });
+
+  it('nouvelle version : même numéro, version 2, l\'ancienne remplacée ne peut plus être acceptée', () => {
+    expect(() => nouvelleVersion(v1, 'dv1-v2', '2027-03-21T10:00')).toThrow();
+    const { ancienne, nouvelle } = nouvelleVersion({ ...v1, statut: 'modification_demandee' }, 'dv1-v2', '2027-03-21T10:00');
+    expect(nouvelle).toMatchObject({ numero: 'D-2027-0001', version: 2, remplaceId: 'dv1', statut: 'brouillon' });
+    expect(nouvelle.lignes).toEqual(v1.lignes);
+    expect(nouvelle.lignes).not.toBe(v1.lignes);
+    expect(ancienne.remplacePar).toBe('dv1-v2');
+    expect(peutCreerVersion(ancienne)).toBe(false);
+    expect(devisAttendReponse({ statut: 'envoye', remplacePar: 'dv1-v2' })).toBe(false);
   });
 });

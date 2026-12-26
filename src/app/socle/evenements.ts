@@ -27,6 +27,9 @@ export interface DocumentPartage {
   total: number;
   date: Horodatage;
   statut: string;
+  /** R19 : numéro de version du devis (1 si absent) et version qu'il remplace. */
+  version?: number;
+  remplaceId?: string;
 }
 
 export type Evenement =
@@ -52,8 +55,9 @@ export type Evenement =
   | { type: 'PrestationConfirmee'; demandeId: string; proCompteId: string; clientCompteId: string }
   | { type: 'AvisPublie'; demandeId: string; proCompteId: string; note: number }
   | { type: 'DevisEnvoye'; document: DocumentPartage }
-  | { type: 'DevisAccepteParClient'; devisId: string; proCompteId: string; clientCompteId: string }
-  | { type: 'DevisRefuseParClient'; devisId: string; proCompteId: string; clientCompteId: string }
+  | { type: 'DevisAccepte'; devisId: string; proCompteId: string; clientCompteId: string }
+  | { type: 'DevisRefuse'; devisId: string; proCompteId: string; clientCompteId: string }
+  | { type: 'ModificationDemandee'; devisId: string; proCompteId: string; clientCompteId: string; commentaire: string }
   | { type: 'FactureEmise'; document: DocumentPartage }
   | { type: 'FactureEncaissee'; factureId: string; proCompteId: string; clientCompteId?: string }
   | { type: 'CompteCree'; compteId: string; role: 'client' | 'pro' }
@@ -76,8 +80,9 @@ export const ROUTAGE: Record<TypeEvenement, { de: Domaine; vers: Domaine[] }> = 
   PrestationConfirmee: { de: 'Marketplace', vers: ['CRM'] },
   AvisPublie: { de: 'Marketplace', vers: ['Socle'] },
   DevisEnvoye: { de: 'CRM', vers: ['Marketplace'] },
-  DevisAccepteParClient: { de: 'Marketplace', vers: ['CRM'] },
-  DevisRefuseParClient: { de: 'Marketplace', vers: ['CRM'] },
+  DevisAccepte: { de: 'Marketplace', vers: ['CRM'] },
+  DevisRefuse: { de: 'Marketplace', vers: ['CRM'] },
+  ModificationDemandee: { de: 'Marketplace', vers: ['CRM'] },
   FactureEmise: { de: 'CRM', vers: ['Marketplace'] },
   FactureEncaissee: { de: 'CRM', vers: ['Marketplace'] },
   CompteCree: { de: 'Socle', vers: ['Marketplace'] },
@@ -108,11 +113,13 @@ export function decrireEvenement(e: Evenement, nom: (compteId: string) => string
     case 'AvisPublie':
       return `Avis publié sur ${nom(e.proCompteId)} : ${e.note} sur 5. La note moyenne est recalculée.`;
     case 'DevisEnvoye':
-      return `Le CRM de ${e.document.proNom} transmet le devis ${e.document.numero} à ${nom(e.document.clientCompteId)}.`;
-    case 'DevisAccepteParClient':
-      return `${nom(e.clientCompteId)} accepte un devis depuis son espace. Le CRM de ${nom(e.proCompteId)} le passe à « accepté ».`;
-    case 'DevisRefuseParClient':
-      return `${nom(e.clientCompteId)} refuse un devis depuis son espace. Le CRM de ${nom(e.proCompteId)} est mis à jour.`;
+      return `Le CRM de ${e.document.proNom} transmet le devis ${e.document.numero}${(e.document.version ?? 1) > 1 ? ` (version ${e.document.version})` : ''} à ${nom(e.document.clientCompteId)}. Il apparaît dans leur conversation.`;
+    case 'DevisAccepte':
+      return `${nom(e.clientCompteId)} accepte un devis. Le CRM de ${nom(e.proCompteId)} le passe à « accepté » : c'est l'accord sur le prix.`;
+    case 'DevisRefuse':
+      return `${nom(e.clientCompteId)} refuse un devis. Le CRM de ${nom(e.proCompteId)} est mis à jour.`;
+    case 'ModificationDemandee':
+      return `${nom(e.clientCompteId)} demande une modification du devis : « ${e.commentaire} ». Le CRM de ${nom(e.proCompteId)} attend une nouvelle version.`;
     case 'FactureEmise':
       return `Le CRM de ${e.document.proNom} émet la facture ${e.document.numero} et la transmet à ${nom(e.document.clientCompteId)}.`;
     case 'FactureEncaissee':

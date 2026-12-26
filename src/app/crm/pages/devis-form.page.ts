@@ -26,7 +26,12 @@ interface Brouillon {
     } @else if (b) {
       <div class="pile">
         <p class="fil"><a routerLink="/espace-pro/devis">Devis et factures</a></p>
-        <h1>{{ id() ? 'Modifier le devis' : 'Nouveau devis' }}</h1>
+        <h1>{{ titre() }}</h1>
+        @if (precedent(); as p) {
+          @if (p.modification; as m) {
+            <p class="encart encart-ocre" data-test="rappel-modification"><span class="gras">Le client a demandé :</span> « {{ m.commentaire }} »</p>
+          }
+        }
         @if (enAttente()) {
           <p class="encart encart-ocre" role="status" data-test="devis-attente">Pas de réseau : le devis est gardé sur ce téléphone et sera créé une seule fois au retour du réseau.</p>
         }
@@ -94,6 +99,18 @@ export class DevisFormPage implements OnInit {
   protected readonly version = signal(0);
   protected readonly enAttente = signal(false);
   protected b: Brouillon | null = null;
+  /** Version précédente, si ce brouillon est une nouvelle version (R19). */
+  protected readonly precedent = computed(() => {
+    const id = this.id();
+    const d = id ? this.crm.devis().find((x) => x.id === id) : undefined;
+    return d?.remplaceId ? this.crm.devis().find((x) => x.id === d.remplaceId) : undefined;
+  });
+  protected readonly titre = computed(() => {
+    const id = this.id();
+    if (!id) return 'Nouveau devis';
+    const d = this.crm.devis().find((x) => x.id === id);
+    return d && (d.version ?? 1) > 1 ? `Devis ${d.numero}, version ${d.version}` : 'Modifier le devis';
+  });
   protected readonly total = computed(() => {
     this.version();
     return this.b ? totalLignes(this.b.s.lignes.map((l) => ({ ...l, quantite: Number(l.quantite) || 0, prixUnitaire: Number(l.prixUnitaire) || 0 }))) : 0;

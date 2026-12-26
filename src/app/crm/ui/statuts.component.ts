@@ -7,6 +7,7 @@ const DEVIS = {
   envoye: { texte: 'Envoyé, sans réponse', ton: 'ton-bleu', icone: 'sablier' },
   accepte: { texte: 'Accepté', ton: 'ton-vert', icone: 'check' },
   refuse: { texte: 'Refusé', ton: 'ton-rouge', icone: 'croix' },
+  modification_demandee: { texte: 'Modification demandée', ton: 'ton-ocre', icone: 'crayon' },
 } as const;
 
 @Component({
@@ -16,8 +17,8 @@ const DEVIS = {
   template: `<span class="pastille" [class]="'pastille ' + s().ton"><app-icone [nom]="s().icone" [taille]="14" />{{ texte() }}</span>`,
 })
 export class StatutDevisComponent {
-  readonly devis = input.required<Pick<Devis, 'statut' | 'factureId'>>();
-  protected readonly s = computed(() => DEVIS[this.devis().statut]);
+  readonly devis = input.required<Pick<Devis, 'statut' | 'factureId' | 'remplacePar'>>();
+  protected readonly s = computed(() => (this.devis().remplacePar ? { texte: 'Remplacé par une nouvelle version', ton: 'ton-gris', icone: 'document' } : DEVIS[this.devis().statut]));
   protected readonly texte = computed(() => (this.devis().factureId ? 'Facturé' : this.s().texte));
 }
 

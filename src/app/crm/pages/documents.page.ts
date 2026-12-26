@@ -37,7 +37,7 @@ import { StatutDevisComponent } from '../ui/statuts.component';
             <tbody>
               @for (d of devis(); track d.id) {
                 <tr>
-                  <td><a [routerLink]="['/espace-pro/devis', d.id]">{{ d.numero }}</a><br /><span class="petit discret">{{ d.creeLe | dateFr: 'court' }}</span></td>
+                  <td><a [routerLink]="['/espace-pro/devis', d.id]">{{ d.numero }}</a>@if ((d.version ?? 1) > 1) { <span class="petit"> v{{ d.version }}</span> }<br /><span class="petit discret">{{ d.creeLe | dateFr: 'court' }}</span></td>
                   <td>{{ crm.nomFiche(d.ficheId) }}</td>
                   <td>{{ d.objet }}</td>
                   <td class="droite nombre">{{ total(d.lignes) | montant: d.devise }}</td>
@@ -94,6 +94,7 @@ export class DocumentsPage {
     { code: 'envoye', libelle: 'Sans réponse' },
     { code: 'accepte', libelle: 'Acceptés' },
     { code: 'refuse', libelle: 'Refusés' },
+    { code: 'modification_demandee', libelle: 'Modification demandée' },
   ];
   protected readonly devis = computed(() => this.crm.devis().filter((d) => !this.filtre() || d.statut === this.filtre()));
   protected readonly total = totalLignes;
