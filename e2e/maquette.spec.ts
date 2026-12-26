@@ -23,12 +23,21 @@ async function visiteComplete(page: import('@playwright/test').Page, fin: 'Garde
   await page.getByTestId('demarrer-visite').click();
   await confirmerDialogue(page, 'Démarrer');
   const panneau = page.getByTestId('visite');
-  for (let i = 1; i <= 8; i++) {
-    await expect(panneau).toContainText(`étape ${i} sur 8`);
-    if (i === 3) await expect(page.getByTestId('crm-cree')).toBeVisible();
-    if (i === 6) await expect(page.getByText('Accès refusé').first()).toBeVisible();
-    if (i === 7) await expect(page.getByTestId('bouton-reseau')).toContainText('1 en attente');
-    if (i === 8) await expect(panneau).toContainText('créé une seule fois');
+  // 11 étapes depuis l'ajout de la messagerie : discussion avec photo, relance WhatsApp, modification du devis.
+  for (let i = 1; i <= 11; i++) {
+    await expect(panneau).toContainText(`étape ${i} sur 11`);
+    if (i === 2) await expect(page.locator('[data-test="message"] app-photo').first()).toBeVisible();
+    if (i === 3) await expect(page.locator('app-photo').first()).toBeVisible();
+    if (i === 4) await expect(page.getByTestId('crm-cree')).toBeVisible();
+    if (i === 5) await expect(page.getByTestId('whatsapp-message')).toHaveValue(/Pouvez-vous vous connecter pour voir notre discussion/);
+    if (i === 6) await expect(page.getByText('Modification demandée').first()).toBeVisible();
+    if (i === 7) await expect(page.getByTestId('ancienne-version')).toBeVisible();
+    if (i === 9) await expect(page.getByText('Accès refusé').first()).toBeVisible();
+    if (i === 10) await expect(page.getByTestId('bouton-reseau')).toContainText('1 en attente');
+    if (i === 11) {
+      await expect(panneau).toContainText('créé une seule fois');
+      await expect(page.getByTestId('lire-conversation')).toBeVisible();
+    }
     await panneau.getByTestId('visite-suivant').click();
   }
   await confirmerDialogue(page, fin);
@@ -119,16 +128,16 @@ test('la visite guidée se termine deux fois de suite, avec une réinitialisatio
   await ouvrirPropre(page);
   await visiteComplete(page, 'Garder la visite');
   await page.goto('#/professionnels/pro-a');
-  await expect(page.getByText('prises remplacées et circuit vérifié').first()).toBeVisible();
+  await expect(page.getByText('prises encastrées et circuit vérifié').first()).toBeVisible();
 
   await page.getByRole('button', { name: 'Réinitialiser' }).click();
   await confirmerDialogue(page, 'Réinitialiser');
   await page.goto('#/professionnels/pro-a');
-  await expect(page.getByText('prises remplacées et circuit vérifié')).toHaveCount(0);
+  await expect(page.getByText('prises encastrées et circuit vérifié')).toHaveCount(0);
 
   await visiteComplete(page, "Revenir à l'état d'avant");
   await page.goto('#/professionnels/pro-a');
-  await expect(page.getByText('prises remplacées et circuit vérifié')).toHaveCount(0);
+  await expect(page.getByText('prises encastrées et circuit vérifié')).toHaveCount(0);
 });
 
 test('chaque lien de la page Couverture ouvre un écran existant', async ({ page }) => {
@@ -189,6 +198,11 @@ const ECRANS: { nom: string; role: string; chemin: string }[] = [
   { nom: 'activation', role: 'Visiteur', chemin: '#/compte/inscription' },
   { nom: 'apercu-mobile', role: 'Client', chemin: '#/apercu-mobile' },
   { nom: 'couverture', role: 'Client', chemin: '#/couverture' },
+  { nom: 'messages', role: 'Client', chemin: '#/messages' },
+  { nom: 'conversation', role: 'Client', chemin: '#/messages/conv-cli-1-pro-b' },
+  { nom: 'conversation-pro', role: 'Professionnel A', chemin: '#/espace-pro/messages/conv-cli-6-pro-a' },
+  { nom: 'relance', role: 'Client', chemin: '#/messages/conv-cli-1-pro-b/relance' },
+  { nom: 'mes-documents', role: 'Client', chemin: '#/mes-documents' },
 ];
 
 for (const largeur of [360, 768, 1440]) {

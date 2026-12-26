@@ -68,8 +68,8 @@ La barre sombre en haut de l'écran appartient à la démo, pas à l'application
 - régler l'horloge simulée (+1 jour, aller à la date du rendez-vous) ;
 - couper le réseau ;
 - consulter la boîte d'envoi simulée et le journal des événements. La boîte d'envoi joue le rôle de MessagePit : elle contient les SMS de code (OTP) et les messages WhatsApp ;
-- lancer la visite guidée (8 étapes) ;
-- ouvrir la page **Couverture**, qui liste FP1–13, R1–R15 et FA1–17 avec leur statut et des liens directs ;
+- lancer la visite guidée (11 étapes, moins de 6 minutes) : recherche, discussion avec photo, demande, acceptation et CRM, relance WhatsApp, devis modifié puis accepté en version 2, avis, accès refusé, coupure réseau, modération ;
+- ouvrir la page **Couverture**, qui liste FP1–14, R1–R21 et FA1–17 avec leur statut et des liens directs ;
 - ouvrir l'**Aperçu mobile** : la maquette dans un téléphone simulé, avec l'installation de la PWA simulée ;
 - réinitialiser la démo.
 
@@ -79,7 +79,7 @@ La barre sombre en haut de l'écran appartient à la démo, pas à l'application
 src/app/
   socle/        horloge simulée, store unique (signals + localStorage versionné), bus d'événements typé,
                 réseau simulé (file d'attente idempotente), comptes, messages simulés, composants communs
-  marketplace/  recherche, fiches, demandes et cycle de vie, avis, modération
+  marketplace/  recherche, fiches, messagerie, demandes et cycle de vie, avis, modération
   crm/          fichier clients, planning, devis et factures, revenus
   shell/        mise en page et écrans qui assemblent les deux domaines (tableau de bord pro)
   demo/         jeu de données, barre de démo, visite guidée, page Couverture
@@ -91,7 +91,18 @@ src/app/
   - la réputation calculée, la proximité, les délais de modération ;
   - la numérotation, le passage du devis à la facture, les devises jamais additionnées ;
   - le contrôle d'accès entre professionnels.
-- Si l'état sauvegardé est absent, illisible ou d'une autre version, la maquette repart du jeu de démo.
+- La messagerie (FP14) est dans la marketplace et n'importe rien du CRM. Les devis y arrivent par le bus : `DevisEnvoye` (CRM vers marketplace), `DevisAccepte`, `DevisRefuse` et `ModificationDemandee` (marketplace vers CRM). Chaque événement figure au journal.
+- Si l'état sauvegardé est absent, illisible ou d'une autre version, la maquette repart du jeu de démo. Le format est en version 3 depuis l'ajout de la messagerie.
+
+## Messagerie (FP14, R16 à R21)
+
+- Une conversation par couple client-professionnel, créée au premier message ou à la première étape (demande envoyée, acceptée, devis envoyé, modification demandée, devis accepté, prestation confirmée). Un appui sur une étape ouvre la demande ou le devis.
+- Texte et photos : 4 photos au plus par message, aperçu et retrait avant l'envoi, compression en JPEG dans le navigateur (250 Ko visés par photo). Si le stockage du navigateur est plein, l'envoi est annulé avec un message clair. Trois illustrations d'exemple (`public/images/exemples/`) servent à la démo.
+- États : en attente de réseau, envoyé, lu. Un message écrit réseau coupé part une seule fois au retour du réseau.
+- Compte vérifié pour écrire, compris comme numéro confirmé par le code SMS (R1). Un visiteur peut écrire depuis « Contacter » : il est invité à se connecter, et son message est gardé.
+- Bloquer et signaler. L'administrateur n'a aucune liste des conversations ; il lit une conversation seulement depuis un signalement (`/admin/conversations/…` refusé sinon).
+- Devis : « Demander une modification » exige un commentaire ; le professionnel crée la version 2 (même numéro) ; l'ancienne reste consultable et ne peut plus être acceptée. Pour un client hors plateforme, le professionnel enregistre la réponse, y compris une demande de modification.
+- Deux onglets ouverts se synchronisent par l'événement `storage` du navigateur.
 
 ## Bibliothèques
 
@@ -103,6 +114,8 @@ src/app/
 
 - **Code OTP (R1, FA7)** : le SMS n'est pas envoyé, il apparaît dans la boîte d'envoi. Code valable 10 minutes, 5 essais au maximum, renvoi possible. Quand le réseau simulé est coupé, l'envoi échoue et l'utilisateur peut réessayer (FA5).
 - **Partage WhatsApp (R15)** : écran WhatsApp simulé, message prérempli, lien temporaire de 7 jours vers une vue publique lisible sans compte. Le jeu de démo contient un lien déjà expiré. Le vrai WhatsApp ne s'ouvre jamais.
+- **Messagerie (FP14)** : pas de serveur ni de WebSocket ; les messages passent d'un rôle à l'autre par le stockage du navigateur. Pas de notification push : une notification interne prévient du premier message non lu.
+- **Relance WhatsApp (R21)** : écran WhatsApp simulé, message prérempli et modifiable, lien `#/conversation/…` qui demande de se connecter. Disponible après l'acceptation, ou avant si le destinataire l'a autorisé (Grâce Nsimba oui, Patrick Mbuyi non).
 - **Carte et GPS (FA6)** : plan schématique des 24 communes dessiné en SVG local, positions approximatives. La position GPS facultative d'une demande est fictive. Aucune tuile ni aucun service de géocodage.
 - **PWA** : pas de service worker, comme le demande la consigne (un ancien cache fausserait la démo). Le manifeste et les icônes PNG sont en place, et l'installation est montrée dans l'aperçu mobile. GitHub Pages accepterait un service worker : la limite vient de la consigne, pas de l'hébergeur.
 

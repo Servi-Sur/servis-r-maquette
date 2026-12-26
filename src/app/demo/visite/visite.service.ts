@@ -3,6 +3,9 @@ import { Router } from '@angular/router';
 import { Crm } from '../../crm/services/crm.service';
 import { AvisService } from '../../marketplace/services/avis.service';
 import { DocumentsClient } from '../../marketplace/services/documents-client.service';
+import { PhotoJointe } from '../../marketplace/modeles';
+import { idConversation } from '../../marketplace/regles/messagerie';
+import { Messagerie } from '../../marketplace/services/messagerie.service';
 import { Moderation } from '../../marketplace/services/moderation.service';
 import { Profils } from '../../marketplace/services/profils.service';
 import { Prestations } from '../../marketplace/services/prestations.service';
@@ -18,6 +21,8 @@ interface Contexte {
   demandeId?: string;
   ficheId?: string;
   devisId?: string;
+  devisV2Id?: string;
+  conversationId?: string;
   factureId?: string;
   noteAvant?: string;
   noteApres?: string;
@@ -36,12 +41,15 @@ export interface EtapeVisite {
 }
 
 const CLE_DEMANDE = 'visite-guidee-demande';
+const CLE_MESSAGE_1 = 'visite-guidee-message-1';
+const CLE_MESSAGE_2 = 'visite-guidee-message-2';
+const PHOTO_VISITE: PhotoJointe = { id: 'ph-visite', source: 'exemple', nom: 'prise-abimee' };
 const CLE_DEVIS = 'visite-guidee-devis';
 const CLE_CLIENT = 'visite-guidee-client-hors-ligne';
 const DOSSIER_A_VALIDER = 'pro-8';
-const SIGNALEMENT_A_TRAITER = 'sig-1';
+const SIGNALEMENT_A_TRAITER = 'sig-4';
 
-/** Visite guidée en 8 étapes, sur un jeu de démo propre, avec de vraies actions. */
+/** Visite guidée en 11 étapes, sur un jeu de démo propre, avec de vraies actions. */
 @Injectable({ providedIn: 'root' })
 export class Visite {
   private readonly store = inject(Store);
@@ -56,6 +64,7 @@ export class Visite {
   private readonly moderation = inject(Moderation);
   private readonly documentsClient = inject(DocumentsClient);
   private readonly profils = inject(Profils);
+  private readonly messagerie = inject(Messagerie);
 
   readonly index = signal(-1);
   readonly active = computed(() => this.index() >= 0);
@@ -72,14 +81,29 @@ export class Visite {
         'Mireille Kabongo habite Lemba. Les électriciens de sa commune viennent en premier, puis ceux des communes voisines. Badge, note, nombre d\'avis et de prestations confirmées sont visibles dès la liste pour comparer.',
     },
     {
-      titre: 'Il envoie une demande',
+      titre: 'Elle écrit à l\'électricien et joint une photo',
       role: 'client',
       action: (c) => {
         c.noteAvant = this.note();
+        const m1 = this.messagerie.envoyer(ID_CLIENT_DEMO, ID_PRO_A, 'client', 'Bonjour, deux prises du salon chauffent et l\'une a noirci. Voici une photo.', [PHOTO_VISITE], CLE_MESSAGE_1);
+        if (!m1.ok) return m1.raison;
+        const m2 = this.messagerie.envoyer(ID_CLIENT_DEMO, ID_PRO_A, 'pro', 'Bonjour Madame. Ne branchez plus rien sur cette prise. Je peux passer après-demain à 10 h ; comptez environ 40 000 FC, le devis précisera.', [], CLE_MESSAGE_2);
+        if (!m2.ok) return m2.raison;
+        c.conversationId = idConversation(ID_CLIENT_DEMO, ID_PRO_A);
+        return null;
+      },
+      route: (c) => `/messages/${c.conversationId}`,
+      texte: () =>
+        'Depuis la fiche de Patrick Mbuyi, Mireille appuie sur « Contacter ». Elle décrit le problème avec une photo ; il répond et propose une date et une idée du prix. Discuter d\'abord est conseillé, pas obligatoire. Un message envoyé ne se modifie pas.',
+    },
+    {
+      titre: 'Depuis la conversation, elle envoie sa demande',
+      role: 'client',
+      action: (c) => {
         const date = `${jourDe(ajouterJours(this.horloge.maintenant(), 2))}T10:00`;
         const r = this.prestations.envoyerDemande(
           ID_CLIENT_DEMO,
-          { proCompteId: ID_PRO_A, metier: 'electricien', besoin: 'Prises qui chauffent dans le salon', datePrevue: date, commune: 'Lemba', quartier: 'Salongo', repere: 'Près de l\'école primaire' },
+          { proCompteId: ID_PRO_A, metier: 'electricien', besoin: 'Prises qui chauffent dans le salon', datePrevue: date, commune: 'Lemba', quartier: 'Salongo', repere: 'Près de l\'école primaire', photos: [PHOTO_VISITE] },
           CLE_DEMANDE,
         );
         if (!r.ok) return r.raison;
@@ -87,7 +111,8 @@ export class Visite {
         return c.demandeId ? null : 'La demande n\'a pas été créée.';
       },
       route: (c) => `/mes-demandes/${c.demandeId}`,
-      texte: () => 'La demande est « Envoyée ». Patrick Mbuyi est notifié. Son numéro reste masqué tant qu\'il n\'a pas accepté.',
+      texte: () =>
+        '« Envoyer ma demande » ouvre le formulaire, qui reprend la photo de la discussion ; Mireille choisit la date convenue et vérifie avant d\'envoyer. La demande est « Envoyée » et l\'étape apparaît dans la conversation. Le numéro de Patrick reste masqué tant qu\'il n\'a pas accepté.',
     },
     {
       titre: 'Le professionnel A accepte : le CRM réagit',
@@ -101,39 +126,72 @@ export class Visite {
       route: (c) => `/espace-pro/demandes/${c.demandeId}`,
       panneau: 'journal',
       texte: () =>
-        'La marketplace publie « demande acceptée ». Le CRM l\'écoute : il crée la fiche client (ou complète celle qui a le même numéro) et ajoute le rendez-vous, sans ressaisie. Le journal, à droite, montre l\'échange.',
+        '« Acceptée » veut dire que Patrick prend la demande et la date ; l\'accord sur le prix viendra du devis. La marketplace publie « demande acceptée ». Le CRM l\'écoute : il crée la fiche client et le rendez-vous à la date de la demande, sans ressaisie. Le journal, à droite, montre l\'échange.',
     },
     {
-      titre: 'Devis, acceptation, facture, encaissement',
+      titre: 'Relancer sur WhatsApp',
       role: 'proA',
+      route: (c) => `/espace-pro/messages/${c.conversationId}/relance`,
+      panneau: null,
+      texte: () =>
+        'La demande étant acceptée, chacun peut relancer l\'autre sur WhatsApp. L\'écran WhatsApp est simulé : message prérempli et modifiable, avec un lien vers la conversation qui demande de se connecter. L\'aperçu du lien ne montre rien de la discussion. Avant l\'acceptation, la relance n\'est possible que si le destinataire l\'a autorisée dans son profil.',
+    },
+    {
+      titre: 'Devis envoyé : le client demande une modification',
+      role: 'client',
       action: (c) => {
+        this.demo.changerRole('proA', false);
         const r = this.crm.enregistrerDevis(
           {
             ficheId: c.ficheId!,
             objet: 'Remplacement de prises et contrôle du circuit',
             devise: 'CDF',
             lignes: [
-              { libelle: 'Prise murale encastrée', quantite: 3, prixUnitaire: 8000 },
+              { libelle: 'Prise murale en saillie', quantite: 3, prixUnitaire: 8000 },
               { libelle: 'Main-d\'œuvre', quantite: 1, prixUnitaire: 30000 },
             ],
           },
           true,
           CLE_DEVIS,
         );
+        this.demo.changerRole('client', false);
         if (!r.ok) return r.raison;
         c.devisId = this.crm.devisParCle(CLE_DEVIS)?.id;
         if (!c.devisId) return 'Le devis n\'a pas été enregistré.';
-        const reponse = this.documentsClient.repondreDevis(c.devisId, ID_CLIENT_DEMO, true);
+        return this.documentsClient.demanderModification(c.devisId, ID_CLIENT_DEMO, 'Je préfère des prises encastrées, sans câble visible au mur.');
+      },
+      route: (c) => `/mes-documents?devis=${c.devisId}`,
+      panneau: 'journal',
+      texte: () =>
+        'Patrick envoie un devis numéroté ; il arrive dans l\'espace de Mireille et dans la conversation. Elle peut l\'accepter, le refuser ou demander une modification : le commentaire est obligatoire. L\'événement « modification demandée » part vers le CRM (journal).',
+    },
+    {
+      titre: 'Nouvelle version acceptée, facture, encaissement',
+      role: 'proA',
+      action: (c) => {
+        const v = this.crm.creerNouvelleVersion(c.devisId!);
+        if (!v.ok) return v.raison;
+        c.devisV2Id = v.devis.id;
+        const err =
+          this.crm.modifierDevis(v.devis.id, {
+            ficheId: v.devis.ficheId, objet: v.devis.objet, devise: v.devis.devise,
+            lignes: [
+              { libelle: 'Prise murale encastrée', quantite: 3, prixUnitaire: 9500 },
+              { libelle: 'Main-d\'œuvre (saignée et rebouchage)', quantite: 1, prixUnitaire: 35000 },
+            ],
+          }) ?? this.crm.envoyerDevis(v.devis.id);
+        if (err) return err;
+        const reponse = this.documentsClient.repondreDevis(v.devis.id, ID_CLIENT_DEMO, true);
         if (reponse) return reponse;
-        const f = this.crm.facturerDevis(c.devisId);
+        const f = this.crm.facturerDevis(v.devis.id);
         if (!f.ok) return f.raison;
         c.factureId = f.facture.id;
         return this.crm.declarerEncaissement(f.facture.id);
       },
-      route: (c) => `/espace-pro/factures/${c.factureId}`,
+      route: (c) => `/espace-pro/devis/${c.devisId}`,
       panneau: 'journal',
       texte: () =>
-        'Le devis, numéroté automatiquement, arrive dans l\'espace du client, qui l\'accepte. Le devis devient une facture sans ressaisie ; elle ne se modifie plus. Le client paie directement : le professionnel déclare l\'encaissement.',
+        'Patrick crée la version 2 (même numéro), l\'ajuste et l\'envoie ; Mireille l\'accepte : c\'est l\'accord sur le prix. La version 1, affichée ici, reste consultable en lecture seule et ne peut plus être acceptée. Le devis accepté devient une facture sans ressaisie, et Patrick déclare l\'encaissement.',
     },
     {
       titre: 'La date passe : réalisée, confirmée, notée',
@@ -146,7 +204,7 @@ export class Visite {
         if (!r.ok) return r.raison;
         const conf = this.prestations.changerStatut(p.id, 'confirmee', 'client', ID_CLIENT_DEMO);
         if (!conf.ok) return conf.raison;
-        const a = this.avis.publier(p.id, ID_CLIENT_DEMO, 4, 'Bon travail, prises remplacées et circuit vérifié. Arrivé avec une heure de retard.');
+        const a = this.avis.publier(p.id, ID_CLIENT_DEMO, 4, 'Bon travail, prises encastrées et circuit vérifié. Arrivé avec une heure de retard.');
         if (!a.ok) return a.raison;
         c.noteApres = this.note();
         return null;
@@ -154,14 +212,14 @@ export class Visite {
       route: () => '/professionnels/pro-a',
       panneau: null,
       texte: (c) =>
-        `L'horloge a avancé au jour du rendez-vous. Le professionnel déclare la prestation réalisée, le client la confirme et laisse un avis (4 sur 5). La note de Patrick Mbuyi passe de ${c.noteAvant ?? '?'} à ${c.noteApres ?? '?'}.`,
+        `L'horloge a avancé au jour du rendez-vous. Le professionnel déclare la prestation réalisée, la cliente la confirme et laisse un avis (4 sur 5). La note de Patrick Mbuyi passe de ${c.noteAvant ?? '?'} à ${c.noteApres ?? '?'}. La conversation reste ouverte à chaque étape.`,
     },
     {
       titre: 'Le professionnel B tente d\'ouvrir cette fiche',
       role: 'proB',
       route: (c) => `/espace-pro/clients/${c.ficheId}`,
       texte: () =>
-        'Grâce Nsimba ouvre l\'adresse de la fiche client de Patrick Mbuyi : accès refusé. Une fiche client appartient à un seul professionnel ; le même client peut avoir une fiche chez chacun, indépendante.',
+        'Grâce Nsimba ouvre l\'adresse de la fiche client de Patrick Mbuyi : accès refusé. Il en va de même pour la conversation de Patrick avec Mireille. Une fiche client appartient à un seul professionnel ; le même client peut avoir une fiche chez chacun, indépendante.',
     },
     {
       titre: 'Le réseau est coupé pendant une saisie',
@@ -178,21 +236,21 @@ export class Visite {
       },
       route: () => '/espace-pro/clients',
       texte: (c) =>
-        `Le réseau est coupé (voir la barre de démo : « 1 en attente »). Le professionnel a ajouté « ${c.clientHorsLigne ?? ''} » et appuyé deux fois : la saisie est gardée et une seule action attend. À l'étape suivante, le réseau revient et l'action part une seule fois.`,
+        `Le réseau est coupé (voir la barre de démo : « 1 en attente »). Le professionnel a ajouté « ${c.clientHorsLigne ?? ''} » et appuyé deux fois : la saisie est gardée et une seule action attend. Un message écrit hors réseau attend de la même façon. À l'étape suivante, le réseau revient et l'action part une seule fois.`,
     },
     {
-      titre: 'L\'administrateur valide un dossier et traite un signalement',
+      titre: 'L\'administrateur valide un dossier et traite une conversation signalée',
       role: 'admin',
       action: () => {
         if (!this.reseau.enLigne()) this.reseau.retablir();
         const d = this.moderation.validerDossier(DOSSIER_A_VALIDER, ID_ADMIN);
         if (d) return d;
-        return this.moderation.traiter(SIGNALEMENT_A_TRAITER, 'suspendre', ID_ADMIN, 'Photos copiées depuis le profil d\'un autre professionnel.');
+        return this.moderation.traiter(SIGNALEMENT_A_TRAITER, 'suspendre', ID_ADMIN, 'Demande d\'argent d\'avance dans la conversation.');
       },
-      route: () => '/admin/signalements',
+      route: () => `/admin/signalements/${SIGNALEMENT_A_TRAITER}`,
       texte: (c) => {
         const n = this.crm.etat().fiches.filter((f) => f.nom === c.clientHorsLigne).length;
-        return `Le réseau est revenu : « ${c.clientHorsLigne ?? ''} » a été créé ${n === 1 ? 'une seule fois' : `${n} fois`}. L'administrateur a validé le dossier de Trésor Mpia (badge vérifié) et suspendu le compte signalé pour photos copiées. Fin de la visite : la page Couverture liste toutes les fonctions.`;
+        return `Le réseau est revenu : « ${c.clientHorsLigne ?? ''} » a été créé ${n === 1 ? 'une seule fois' : `${n} fois`}. L'administrateur a validé le dossier de Trésor Mpia (badge vérifié). Il n'a aucune liste des conversations : il a lu celle-ci parce qu'elle était signalée (demande d'argent d'avance), et a suspendu le compte. Fin de la visite : la page Couverture liste toutes les fonctions.`;
       },
     },
   ];
@@ -208,7 +266,7 @@ export class Visite {
     const ok = await this.retours.confirmer({
       titre: 'Démarrer la visite guidée ?',
       message:
-        'La visite repart du jeu de démo et fait les vraies actions de l\'application (8 étapes, moins de 5 minutes). Votre état actuel est mis de côté : vous pourrez le retrouver à la fin.',
+        'La visite repart du jeu de démo et fait les vraies actions de l\'application (11 étapes, moins de 6 minutes). Votre état actuel est mis de côté : vous pourrez le retrouver à la fin.',
       confirmer: 'Démarrer',
     });
     if (!ok) return;
