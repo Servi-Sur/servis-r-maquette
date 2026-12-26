@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 import { Communication } from '../socle/communication.service';
+import { Messagerie } from '../marketplace/services/messagerie.service';
 import { Comptes } from '../socle/comptes.service';
 import { Icone } from '../socle/ui/icone.component';
 
@@ -17,12 +18,14 @@ import { Icone } from '../socle/ui/icone.component';
         <a routerLink="/" class="marque" aria-label="Servisûr, accueil"><img src="images/logo.svg" alt="Servisûr" width="128" height="38" /></a>
         <button type="button" class="btn btn-lien menu-mobile" (click)="ouvert.set(!ouvert())" [attr.aria-expanded]="ouvert()" aria-controls="nav-principale">
           <app-icone [nom]="ouvert() ? 'fermer' : 'menu'" /><span>Menu</span>
-          @if (nonLues() > 0) { <span class="compteur" aria-label="notifications non lues">{{ nonLues() }}</span> }
+          @if (nonLues() + messagesNonLus() > 0) { <span class="compteur" aria-label="messages et notifications non lus">{{ nonLues() + messagesNonLus() }}</span> }
         </button>
         <nav id="nav-principale" class="nav" [class.ouverte]="ouvert()" aria-label="Navigation principale">
           <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }"><app-icone nom="recherche" />Rechercher</a>
           @switch (role()) {
             @case ('client') {
+              <a routerLink="/messages" routerLinkActive="actif" data-test="menu-messages"><app-icone nom="message" />Messages
+                @if (messagesNonLus() > 0) { <span class="compteur" data-test="compteur-messages">{{ messagesNonLus() }}<span class="visuellement-cache"> non lus</span></span> }</a>
               <a routerLink="/mes-demandes" routerLinkActive="actif"><app-icone nom="liste" />Mes demandes</a>
               <a routerLink="/mes-documents" routerLinkActive="actif"><app-icone nom="document" />Devis et factures</a>
               <a routerLink="/notifications" routerLinkActive="actif"><app-icone nom="cloche" />Notifications
@@ -76,7 +79,9 @@ export class LayoutPublic {
   protected readonly comptes = inject(Comptes);
   private readonly com = inject(Communication);
   private readonly router = inject(Router);
+  private readonly messagerie = inject(Messagerie);
   protected readonly ouvert = signal(false);
+  protected readonly messagesNonLus = computed(() => this.messagerie.totalNonLus(this.comptes.courant()?.id));
   protected readonly role = this.comptes.role;
   protected readonly nonLues = computed(() => {
     const id = this.comptes.courant()?.id;

@@ -262,7 +262,7 @@ describe('Store et jeu de démo', () => {
     s.comptes.connecter(ID_PRO_A);
     expect(s.crm.fiches().length).toBe(15);
     expect(s.crm.fiches().filter((f) => f.origine === 'manuel').length).toBe(9);
-    expect(new Set(s.crm.devis().map((d) => d.statut))).toEqual(new Set(['brouillon', 'envoye', 'accepte', 'refuse']));
+    expect(new Set(s.crm.devis().map((d) => d.statut))).toEqual(new Set(['brouillon', 'envoye', 'accepte', 'refuse', 'modification_demandee']));
     expect(new Set(s.crm.factures().map((f) => f.devise))).toEqual(new Set(['CDF', 'USD']));
     const a = s.profils.vue(ID_PRO_A)!.reputation;
     expect(a).toEqual({ note: 4.7, nbAvis: 6, nbConfirmees: 7 });
@@ -296,5 +296,159 @@ describe('Partage WhatsApp par lien temporaire (R15)', () => {
     expect(s.crm.lirePartage('exp1r3d3m0aa').statut).toBe('expire');
     s.horloge.avancerJours(8);
     expect(s.crm.lirePartage(p.lien.jeton).statut).toBe('expire');
+  });
+});
+
+describe('Messagerie et parcours du premier message au devis (FP14, R16 à R21)', () => {
+  beforeEach(() => localStorage.clear());
+
+  async function avecMessagerie() {
+    const s = await demarrer();
+    const { Messagerie } = await import('../marketplace/services/messagerie.service');
+    const { Moderation } = await import('../marketplace/services/moderation.service');
+    return { ...s, messagerie: TestBed.inject(Messagerie), moderation: TestBed.inject(Moderation) };
+  }
+
+  it('message avec photo, demande qui reprend la photo, acceptation, devis modifié, version 2 acceptée, avis', async () => {
+    const s = await avecMessagerie();
+    const conv = 'conv-cli-1-pro-a';
+    expect(s.messagerie.parId(conv)).toBeUndefined();
+    const photo = { id: 'ph-t1', source: 'exemple' as const, nom: 'prise-abimee' };
+    expect(s.messagerie.envoyer(ID_CLIENT_DEMO, ID_PRO_A, 'client', 'Ma prise a noirci, voici une photo.', [photo], 'k1')).toEqual({ ok: true, reseau: 'envoye' });
+    expect(s.messagerie.totalNonLus(ID_PRO_A)).toBeGreaterThanOrEqual(1);
+    s.messagerie.envoyer(ID_CLIENT_DEMO, ID_PRO_A, 'pro', 'Je peux venir mercredi à 10 h, environ 40 000 FC.', [], 'k2');
+    expect(s.messagerie.duCompte(ID_CLIENT_DEMO).filter((x) => x.conversation.id === conv)).toHaveLength(1);
+
+    // Demande envoyée depuis la conversation, avec la photo et la date convenue.
+    s.comptes.connecter(ID_CLIENT_DEMO);
+    expect(s.prestations.envoyerDemande(ID_CLIENT_DEMO, { ...saisie('2027-03-24T10:00'), photos: [photo] }, 'cle-conv').ok).toBe(true);
+    const demande = s.prestations.toutes().find((p) => p.cleEnvoi === 'cle-conv')!;
+    expect(demande.photos).toEqual([photo]);
+    s.comptes.connecter(ID_PRO_A);
+    s.prestations.changerStatut(demande.id, 'acceptee', 'pro', ID_PRO_A);
+    expect(s.crm.ficheDeDemande(demande.id)).toBeTruthy();
+    expect(s.crm.rdvDeDemande(demande.id)?.date).toBe('2027-03-24T10:00');
+
+    // Devis, demande de modification avec commentaire obligatoire.
+    const fiche = s.crm.ficheDeDemande(demande.id)!;
+    s.crm.enregistrerDevis({ ficheId: fiche.id, objet: 'Prises', devise: 'CDF', lignes: [{ libelle: 'Prise', quantite: 3, prixUnitaire: 8000 }] }, true, 'dv-t');
+    const v1 = s.crm.devisParCle('dv-t')!;
+    expect(s.docs.demanderModification(v1.id, ID_CLIENT_DEMO, '  ')).not.toBeNull();
+    expect(s.docs.demanderModification(v1.id, ID_CLIENT_DEMO, 'Des prises encastrées, svp.')).toBeNull();
+    expect(s.crm.unDevis(v1.id)).toMatchObject({ statut: 'ok', valeur: { statut: 'modification_demandee', modification: { commentaire: 'Des prises encastrées, svp.' } } });
+    expect(s.socle.etat().journal.some((j) => j.type === 'ModificationDemandee')).toBe(true);
+
+    // Version 2 ; l'ancienne reste consultable et ne peut plus être acceptée.
+    const v2 = s.crm.creerNouvelleVersion(v1.id);
+    expect(v2.ok).toBe(true);
+    if (!v2.ok) return;
+    expect(v2.devis).toMatchObject({ numero: v1.numero, version: 2 });
+    expect(s.crm.envoyerDevis(v2.devis.id)).toBeNull();
+    expect(s.docs.repondreDevis(v1.id, ID_CLIENT_DEMO, true)).not.toBeNull();
+    expect(s.crm.repondreDevis(v1.id, true, 'client')).not.toBeNull();
+    expect(s.docs.repondreDevis(v2.devis.id, ID_CLIENT_DEMO, true)).toBeNull();
+    expect(s.crm.unDevis(v2.devis.id)).toMatchObject({ valeur: { statut: 'accepte' } });
+    expect(s.crm.unDevis(v1.id)).toMatchObject({ valeur: { statut: 'modification_demandee', remplacePar: v2.devis.id } });
+
+    s.horloge.allerA('2027-03-24T12:00');
+    s.prestations.changerStatut(demande.id, 'realisee', 'pro', ID_PRO_A);
+    s.prestations.changerStatut(demande.id, 'confirmee', 'client', ID_CLIENT_DEMO);
+    expect(s.avis.publier(demande.id, ID_CLIENT_DEMO, 5, 'Très bien').ok).toBe(true);
+
+    const natures = s.messagerie.parId(conv)!.messages.filter((m) => m.etape).map((m) => m.etape!.nature);
+    expect(natures).toEqual(['demande_envoyee', 'demande_acceptee', 'devis_envoye', 'modification_demandee', 'devis_envoye', 'devis_accepte', 'prestation_confirmee']);
+  });
+
+  it('une demande envoyée sans discussion crée la conversation avec l\'étape « demande envoyée » (R17)', async () => {
+    const s = await avecMessagerie();
+    s.comptes.connecter('cli-3');
+    expect(s.messagerie.duCouple('cli-3', ID_PRO_B)).toBeUndefined();
+    s.prestations.envoyerDemande('cli-3', { ...saisie('2027-03-25T10:00'), proCompteId: ID_PRO_B, metier: 'plombier' }, 'direct');
+    const c = s.messagerie.duCouple('cli-3', ID_PRO_B)!;
+    expect(c.messages.map((m) => m.etape?.nature)).toEqual(['demande_envoyee']);
+  });
+
+  it('réseau coupé : un message écrit deux fois part une seule fois au retour du réseau', async () => {
+    const s = await avecMessagerie();
+    s.reseau.couper();
+    const avant = s.messagerie.duCouple(ID_CLIENT_DEMO, ID_PRO_B)!.messages.length;
+    expect(s.messagerie.envoyer(ID_CLIENT_DEMO, ID_PRO_B, 'client', 'Mercredi 9 h, c\'est parfait.', [], 'hors')).toEqual({ ok: true, reseau: 'en_attente' });
+    expect(s.messagerie.envoyer(ID_CLIENT_DEMO, ID_PRO_B, 'client', 'Mercredi 9 h, c\'est parfait.', [], 'hors')).toEqual({ ok: true, reseau: 'deja_en_attente' });
+    expect(s.messagerie.enAttente(ID_CLIENT_DEMO, ID_PRO_B)).toHaveLength(1);
+    s.reseau.retablir();
+    s.reseau.retablir();
+    expect(s.messagerie.duCouple(ID_CLIENT_DEMO, ID_PRO_B)!.messages.length).toBe(avant + 1);
+    expect(s.messagerie.enAttente(ID_CLIENT_DEMO, ID_PRO_B)).toHaveLength(0);
+  });
+
+  it('pro B étranger à la conversation de A ; administrateur seulement si signalée', async () => {
+    const s = await avecMessagerie();
+    const convA = s.messagerie.duCouple('cli-4', ID_PRO_A)!;
+    expect(s.messagerie.coteDe(convA, ID_PRO_B)).toBeNull();
+    expect(s.messagerie.preparerRelance(convA.id, ID_PRO_B, '').ok).toBe(false);
+    expect(s.messagerie.pourAdmin(convA.id)).toBeUndefined();
+    expect(s.messagerie.pourAdmin('conv-cli-7-pro-19')).toBeTruthy();
+    // Signalement de la conversation : elle devient lisible, l'interlocuteur est le compte visé.
+    s.moderation.signaler({ type: 'conversation', id: convA.id }, 'Propos insultants', ID_PRO_A);
+    expect(s.messagerie.pourAdmin(convA.id)).toBeTruthy();
+    const sig = s.moderation.signalements().find((x) => x.cible.id === convA.id)!;
+    expect(s.moderation.compteVise(sig)).toBe('cli-4');
+  });
+
+  it('R2, R21 : sans acceptation ni autorisation, pas de relance ni de numéro ; avec l\'autorisation, relance possible', async () => {
+    const s = await avecMessagerie();
+    // Hervé n'a pas autorisé la relance et sa demande à Patrick n'est pas encore acceptée.
+    const conv = s.messagerie.duCouple('cli-4', ID_PRO_A)!;
+    const refus = s.messagerie.preparerRelance(conv.id, ID_PRO_A, 'https://x/');
+    expect(refus).toEqual({ ok: false, raison: expect.stringContaining('après l\'acceptation') });
+    expect(JSON.stringify(refus)).not.toContain('+243');
+    // Grâce Nsimba l'a autorisée : Mireille peut la relancer avant toute demande.
+    const c1 = s.messagerie.duCouple(ID_CLIENT_DEMO, ID_PRO_B)!;
+    const r = s.messagerie.preparerRelance(c1.id, ID_CLIENT_DEMO, 'https://x/');
+    expect(r).toMatchObject({ ok: true, url: `https://x/#/conversation/${c1.id}` });
+    if (!r.ok) return;
+    expect(r.message).toContain('Pouvez-vous vous connecter pour voir notre discussion ?');
+    expect(s.messagerie.envoyerRelance(c1.id, ID_CLIENT_DEMO, r.message)).toBeNull();
+    expect(s.socle.etat().boiteEnvoi[0]).toMatchObject({ canal: 'whatsapp' });
+    // Le professionnel ne peut pas relancer Mireille, qui ne l'a pas autorisé (sauf après acceptation).
+    expect(s.messagerie.preparerRelance(c1.id, ID_PRO_B, 'https://x/').ok).toBe(false);
+  });
+
+  it('bloquer : l\'autre ne peut plus écrire ; débloquer rétablit', async () => {
+    const s = await avecMessagerie();
+    const c = s.messagerie.duCouple('cli-7', 'pro-19')!;
+    expect(s.messagerie.bloquer(c.id, 'cli-7', true)).toBeNull();
+    expect(s.messagerie.envoyer('cli-7', 'pro-19', 'pro', 'Envoyez l\'argent', [], 'b1')).toMatchObject({ ok: false, raison: expect.stringContaining('ne souhaite plus') });
+    expect(s.messagerie.bloquer(c.id, 'pro-a', true)).not.toBeNull();
+    s.messagerie.bloquer(c.id, 'cli-7', false);
+    expect(s.messagerie.envoyer('cli-7', 'pro-19', 'pro', 'Bonjour', [], 'b2').ok).toBe(true);
+  });
+
+  it('stockage plein : message clair, rien n\'est enregistré à moitié', async () => {
+    const s = await avecMessagerie();
+    const avant = s.messagerie.duCouple(ID_CLIENT_DEMO, ID_PRO_B)!.messages.length;
+    const original = Storage.prototype.setItem;
+    Storage.prototype.setItem = function () {
+      throw new DOMException('plein', 'QuotaExceededError');
+    };
+    try {
+      const r = s.messagerie.envoyer(ID_CLIENT_DEMO, ID_PRO_B, 'client', 'Photo', [{ id: 'p', source: 'appareil', dataUrl: 'data:image/jpeg;base64,' + 'A'.repeat(1000), octets: 1030 }], 'plein');
+      expect(r).toMatchObject({ ok: false, stockagePlein: true });
+    } finally {
+      Storage.prototype.setItem = original;
+    }
+    expect(s.messagerie.duCouple(ID_CLIENT_DEMO, ID_PRO_B)!.messages.length).toBe(avant);
+  });
+
+  it('jeu de démo : au moins 5 conversations variées et les préférences de relance', async () => {
+    const s = await avecMessagerie();
+    const toutes = s.messagerie.toutes();
+    expect(toutes.length).toBeGreaterThanOrEqual(5);
+    expect(toutes.some((c) => c.messages.some((m) => m.photos?.length) && !c.messages.some((m) => m.etape))).toBe(true);
+    expect(s.crm.etat().devis.some((d) => d.statut === 'modification_demandee')).toBe(true);
+    expect(s.messagerie.totalNonLus(ID_PRO_A)).toBeGreaterThan(0);
+    expect(s.moderation.signalements().some((x) => x.cible.type === 'conversation')).toBe(true);
+    expect(s.messagerie.relanceAutorisee(ID_PRO_B)).toBe(true);
+    expect(s.messagerie.relanceAutorisee(ID_PRO_A)).toBe(false);
   });
 });

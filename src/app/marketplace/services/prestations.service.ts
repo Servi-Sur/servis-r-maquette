@@ -9,7 +9,7 @@ import { peutAgir } from '../../socle/regles/comptes';
 import { Reseau, Resultat } from '../../socle/reseau.service';
 import { formatDateHeure } from '../../socle/temps';
 import { EtatMarketplaceService } from '../etat-marketplace';
-import { Acteur, Metier, Prestation, StatutPrestation } from '../modeles';
+import { Acteur, Metier, PhotoJointe, Prestation, StatutPrestation } from '../modeles';
 import { appliquerTransition, verifierTransition } from '../regles/cycle-de-vie';
 
 export interface SaisieDemande {
@@ -21,6 +21,8 @@ export interface SaisieDemande {
   quartier: string;
   repere: string;
   position?: PositionGps;
+  /** Photos reprises de la conversation, si le client le souhaite. */
+  photos?: PhotoJointe[];
 }
 
 interface ChargeEnvoi extends SaisieDemande {
@@ -131,6 +133,7 @@ export class Prestations {
       quartier: c.quartier.trim(),
       repere: c.repere.trim(),
       position: c.position,
+      photos: c.photos?.length ? c.photos : undefined,
       statut: 'envoyee',
       historique: [{ statut: 'envoyee', date: maintenant, par: 'client' }],
       creeLe: maintenant,
@@ -160,7 +163,7 @@ export class Prestations {
     switch (p.statut) {
       case 'acceptee': {
         const client = this.comptes.parId(p.clientCompteId)!;
-        this.com.notifier(p.clientCompteId, `${nomPro} a accepté votre demande pour le ${formatDateHeure(p.datePrevue)}. Vous pouvez l'appeler.`, lienClient);
+        this.com.notifier(p.clientCompteId, `${nomPro} a accepté votre demande : il prend la demande et la date du ${formatDateHeure(p.datePrevue)}. Le prix se fixe par son devis, s'il en envoie un. Vous pouvez maintenant l'appeler.`, lienClient);
         this.bus.publier({
           type: 'DemandeAcceptee',
           demandeId: p.id,

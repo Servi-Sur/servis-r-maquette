@@ -9,6 +9,7 @@ import { Metier, METIERS, Tarif } from '../modeles';
 import { PHOTOS_MAX } from '../regles/moderation';
 import { Profils } from '../services/profils.service';
 import { Illustration } from '../ui/illustration.component';
+import { PreferenceRelance } from '../ui/preference-relance.component';
 
 interface Saisie {
   metiers: Metier[];
@@ -24,13 +25,16 @@ interface Saisie {
 @Component({
   selector: 'app-pro-fiche',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icone, Illustration],
+  imports: [FormsModule, RouterLink, Icone, Illustration, PreferenceRelance],
   template: `
     <div class="pile">
       <div class="titre-page">
         <h1>Ma fiche</h1>
         <a class="btn btn-neutre" [routerLink]="['/professionnels', moi()?.id]"><app-icone nom="oeil" />Voir ma fiche publique</a>
       </div>
+      <section class="carte pile-petite" aria-label="Relance sur WhatsApp">
+        <app-preference-relance />
+      </section>
       @if (s) {
         <form class="pile" (ngSubmit)="enregistrer()">
           <fieldset>

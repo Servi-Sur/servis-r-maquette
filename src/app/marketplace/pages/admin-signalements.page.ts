@@ -36,7 +36,7 @@ const STATUTS: Record<Signalement['statut'], { texte: string; ton: string }> = {
               <li>
                 <a class="carte carte-lien ligne" [routerLink]="['/admin/signalements', s.id]" [class.choisi]="selection()?.id === s.id">
                   <span class="pile-petite">
-                    <span class="gras">{{ s.cible.type === 'profil' ? 'Profil' : 'Avis' }} : {{ titreCible(s) }}</span>
+                    <span class="gras">{{ typeCible[s.cible.type] }} : {{ titreCible(s) }}</span>
                     <span class="petit">{{ s.motif }} · {{ s.date | dateFr: 'dateHeure' }}</span>
                   </span>
                   <span class="pile-petite" style="text-align:right">
@@ -67,6 +67,9 @@ const STATUTS: Record<Signalement['statut'], { texte: string; ton: string }> = {
                 <p style="margin:0">« {{ a.commentaire ?? 'sans commentaire' }} »</p>
                 @if (a.retire) { <span class="pastille ton-gris">Avis retiré</span> }
               </div>
+            } @else if (s.cible.type === 'conversation') {
+              <p>Conversation entre {{ titreCible(s) }}. <a [routerLink]="['/admin/conversations', s.cible.id]" data-test="lire-conversation">Lire la conversation signalée</a></p>
+              <p class="aide">Vous ne lisez une conversation que parce qu'elle est signalée. Un message ne se supprime pas : suspendez le compte ou classez.</p>
             } @else if (s.cible.type === 'profil') {
               <p><a [routerLink]="['/professionnels', s.cible.id]">Fiche de {{ comptes.nom(s.cible.id) }}</a> ({{ comptes.parId(s.cible.id)?.statut === 'suspendu' ? 'compte suspendu' : 'compte actif' }})</p>
             }
@@ -76,7 +79,7 @@ const STATUTS: Record<Signalement['statut'], { texte: string; ton: string }> = {
                 <textarea id="commentaire" name="commentaire" [(ngModel)]="commentaire"></textarea>
               </div>
               <div class="rangee">
-                <button type="button" class="btn btn-danger" (click)="traiter(s, 'retirer')" data-test="retirer-contenu">Retirer le contenu</button>
+                @if (s.cible.type !== 'conversation') { <button type="button" class="btn btn-danger" (click)="traiter(s, 'retirer')" data-test="retirer-contenu">Retirer le contenu</button> }
                 <button type="button" class="btn btn-danger btn-plein" (click)="traiter(s, 'suspendre')">Suspendre le compte de {{ comptes.nom(compteVise(s)) }}</button>
                 <button type="button" class="btn btn-neutre" (click)="traiter(s, 'classer')">Classer sans suite</button>
               </div>
@@ -114,8 +117,15 @@ export class AdminSignalementsPage {
     return this.mkt.etat().avis.find((a) => a.id === id);
   });
 
+  protected readonly typeCible: Record<Signalement['cible']['type'], string> = { profil: 'Profil', avis: 'Avis', conversation: 'Conversation' };
+
   protected titreCible(s: Signalement): string {
     if (s.cible.type === 'profil') return this.comptes.nom(s.cible.id);
+    if (s.cible.type === 'conversation') {
+      const id = s.cible.id;
+      const c = this.mkt.etat().conversations.find((x) => x.id === id);
+      return c ? `${this.comptes.nom(c.clientCompteId)} et ${this.comptes.nom(c.proCompteId)}` : 'conversation supprimée';
+    }
     const id = s.cible.id;
     const a = this.mkt.etat().avis.find((x) => x.id === id);
     return a ? `${a.note}/5 sur ${this.comptes.nom(a.proCompteId)}` : 'avis supprimé';

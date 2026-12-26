@@ -9,6 +9,7 @@ import { DateFrPipe, MontantPipe } from '../../socle/ui/pipes';
 import { formatAnciennete } from '../../socle/temps';
 import { libelleMetier } from '../modeles';
 import { AvisService } from '../services/avis.service';
+import { Messagerie } from '../services/messagerie.service';
 import { Profils } from '../services/profils.service';
 import { Illustration } from '../ui/illustration.component';
 import { BadgeVerification, Etoiles, ReputationComponent } from '../ui/reperes.component';
@@ -34,13 +35,18 @@ import { Signaler } from '../ui/signaler.component';
               <app-reputation [r]="v.reputation" />
               <p class="petit discret" style="margin:0">{{ anciennete() }}</p>
             </div>
-            <div class="actions">
-              @if (peutDemander()) {
-                <a class="btn btn-primaire btn-bloc" [routerLink]="['/demande', v.profil.compteId]">Demander une prestation</a>
-              } @else if (!comptes.courant()) {
-                <a class="btn btn-primaire btn-bloc" routerLink="/compte/connexion" [queryParams]="{ retour: '/demande/' + v.profil.compteId }">Se connecter pour demander</a>
+            <div class="actions pile-petite">
+              @if (peutDemander() || !comptes.courant()) {
+                <a class="btn btn-primaire btn-bloc" [routerLink]="['/contacter', v.profil.compteId]" data-test="contacter"><app-icone nom="message" />Contacter</a>
+                @if (peutDemander()) {
+                  <a class="btn btn-bloc" [routerLink]="['/demande', v.profil.compteId]" data-test="envoyer-une-demande">Envoyer une demande</a>
+                } @else {
+                  <a class="btn btn-bloc" routerLink="/compte/connexion" [queryParams]="{ retour: '/demande/' + v.profil.compteId }" data-test="envoyer-une-demande">Envoyer une demande</a>
+                }
+                <p class="aide" style="margin:0">Discuter d'abord est conseillé, pas obligatoire.</p>
               }
-              <p class="petit discret" style="margin:4px 0 0"><app-icone nom="telephone" [taille]="14" /> Numéro visible après acceptation de votre demande.</p>
+              <p class="petit discret" style="margin:4px 0 0"><app-icone nom="telephone" [taille]="14" />
+                @if (relanceAutorisee()) { Accepte d'être relancé sur WhatsApp avant d'accepter une demande. } @else { Numéro visible après acceptation de votre demande. }</p>
             </div>
           </section>
 
@@ -134,7 +140,9 @@ export class FicheProPage {
   private readonly avisService = inject(AvisService);
   protected readonly comptes = inject(Comptes);
   private readonly horloge = inject(Horloge);
+  private readonly messagerie = inject(Messagerie);
   readonly id = input.required<string>();
+  protected readonly relanceAutorisee = computed(() => this.messagerie.relanceAutorisee(this.id()));
 
   protected readonly vue = computed(() => this.profils.vue(this.id()));
   protected readonly avis = computed(() => this.avisService.duPro(this.id()));

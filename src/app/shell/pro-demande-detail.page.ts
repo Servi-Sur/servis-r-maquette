@@ -5,6 +5,8 @@ import { StatutPrestation } from '../marketplace/modeles';
 import { actionsPossibles, contactVisible, LIBELLES_STATUT } from '../marketplace/regles/cycle-de-vie';
 import { Prestations } from '../marketplace/services/prestations.service';
 import { StatutPrestationComponent } from '../marketplace/ui/reperes.component';
+import { Photo } from '../marketplace/ui/photo.component';
+import { idConversation } from '../marketplace/regles/messagerie';
 import { Communication } from '../socle/communication.service';
 import { Comptes } from '../socle/comptes.service';
 import { Horloge } from '../socle/horloge.service';
@@ -23,7 +25,8 @@ import { Retours } from '../socle/ui/retours.service';
 @Component({
   selector: 'app-pro-demande-detail',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, AccesRefuse, Icone, DateFrPipe, TelephonePipe, StatutPrestationComponent],
+  imports: [RouterLink, AccesRefuse, Icone, DateFrPipe, TelephonePipe, StatutPrestationComponent, Photo],
+  styles: `.photos-dem { display: flex; gap: 8px; flex-wrap: wrap; } .photos-dem li { width: 120px; }`,
   template: `
     @if (p(); as p) {
       @if (p.proCompteId !== comptes.courant()?.id) {
@@ -53,6 +56,19 @@ import { Retours } from '../socle/ui/retours.service';
               @if (p.position; as pos) { <dt>Position GPS</dt><dd>{{ position(pos) }} (simulée, à {{ pos.precisionMetres }} m près)</dd> }
               <dt>Reçue le</dt><dd>{{ p.creeLe | dateFr: 'dateHeure' }}</dd>
             </dl>
+            @if (p.photos?.length) {
+              <ul class="liste-nue photos-dem" aria-label="Photos jointes par le client">
+                @for (ph of p.photos; track ph.id) { <li><app-photo [photo]="ph" /></li> }
+              </ul>
+            }
+            <div class="rangee">
+              <a class="btn btn-neutre" [routerLink]="['/espace-pro/messages', idConv()]" data-test="voir-conversation"><app-icone nom="message" />Conversation avec {{ comptes.nom(p.clientCompteId) }}</a>
+              @if (fiche(); as f) {
+                @if (p.statut === 'acceptee') {
+                  <a class="btn btn-neutre" routerLink="/espace-pro/devis/nouveau" [queryParams]="{ client: f.id }" data-test="etablir-devis"><app-icone nom="document" />Établir un devis (facultatif)</a>
+                }
+              }
+            </div>
             @if (contact() && (p.statut === 'acceptee' || p.statut === 'realisee')) {
               <div class="rangee">
                 <button type="button" class="btn" (click)="appeler()"><app-icone nom="telephone" />Appeler</button>
@@ -68,6 +84,9 @@ import { Retours } from '../socle/ui/retours.service';
               @if (actions().includes('realisee')) { <button type="button" class="btn btn-primaire" (click)="changer('realisee')" data-test="declarer-realisee">Déclarer la prestation réalisée</button> }
               @if (actions().includes('annulee')) { <button type="button" class="btn btn-danger" (click)="changer('annulee')">Annuler la prestation</button> }
             </section>
+          }
+          @if (actions().includes('acceptee')) {
+            <p class="aide" data-test="sens-acceptee">Accepter, c'est prendre la demande et la date. L'accord sur le prix, c'est le devis accepté ; il reste facultatif pour une petite intervention.</p>
           }
           @if (attente()) {
             <p class="encart encart-ocre" role="status">Pas de réseau : votre action est en attente. Elle partira une seule fois au retour du réseau.</p>
@@ -101,6 +120,7 @@ export class ProDemandeDetailPage {
   protected readonly libelles = LIBELLES_STATUT;
 
   protected readonly p = computed(() => this.prestations.parId(this.id()));
+  protected readonly idConv = computed(() => (this.p() ? idConversation(this.p()!.clientCompteId, this.p()!.proCompteId) : ''));
   protected readonly actions = computed(() => (this.p() ? actionsPossibles(this.p()!, 'pro', this.horloge.maintenant()) : []));
   protected readonly contact = computed(() => !!this.p() && contactVisible(this.p()!));
   protected readonly telClient = computed(() => this.comptes.parId(this.p()?.clientCompteId ?? '')?.telephone ?? '');
@@ -147,7 +167,7 @@ export class ProDemandeDetailPage {
       return;
     }
     const messages: Partial<Record<StatutPrestation, string>> = {
-      acceptee: 'Demande acceptée. Fiche client et rendez-vous créés dans votre CRM.',
+      acceptee: 'Demande acceptée : vous prenez la demande et la date. Fiche client et rendez-vous créés dans votre CRM.',
       refusee: 'Demande refusée.',
       realisee: 'Prestation déclarée réalisée. Le client est invité à confirmer.',
       annulee: 'Prestation annulée.',

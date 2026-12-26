@@ -13,6 +13,16 @@ export class EtatMarketplaceService {
     this.store.modifier<EtatMarketplace>(TRANCHE_MARKETPLACE, fn);
   }
 
+  /** Renvoie false, sans rien changer, si le stockage du navigateur est plein. */
+  modifierSiPossible(fn: (e: EtatMarketplace) => EtatMarketplace): boolean {
+    return this.store.modifierSiPossible<EtatMarketplace>(TRANCHE_MARKETPLACE, fn);
+  }
+
+  /** Vérifie, avant une saisie volumineuse (photos), qu'il reste assez de place. */
+  placeDisponible(caracteres: number): boolean {
+    return this.store.placeDisponible(caracteres);
+  }
+
   id(prefixe: string): string {
     return this.store.nouvelId(prefixe);
   }

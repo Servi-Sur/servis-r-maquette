@@ -10,7 +10,11 @@ import { Reseau } from '../../socle/reseau.service';
 import { ajouterJours } from '../../socle/temps';
 import { Icone } from '../../socle/ui/icone.component';
 import { Retours } from '../../socle/ui/retours.service';
-import { libelleMetier, Metier } from '../modeles';
+import { DateFrPipe } from '../../socle/ui/pipes';
+import { libelleMetier, Metier, PhotoJointe } from '../modeles';
+import { libellePhoto, photosDuClient } from '../regles/messagerie';
+import { Messagerie } from '../services/messagerie.service';
+import { Photo } from '../ui/photo.component';
 import { Prestations, SaisieDemande } from '../services/prestations.service';
 import { Profils } from '../services/profils.service';
 
@@ -24,7 +28,7 @@ interface Brouillon {
 @Component({
   selector: 'app-demande',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, RouterLink, Icone],
+  imports: [FormsModule, RouterLink, Icone, Photo, DateFrPipe],
   template: `
     <div class="conteneur conteneur-etroit pile">
       @if (vue(); as v) {
@@ -42,7 +46,25 @@ interface Brouillon {
           </div>
         }
 
-        <form class="pile" (ngSubmit)="envoyer()" novalidate>
+        @if (verification()) {
+          <section class="carte pile-petite" aria-labelledby="t-verif" data-test="verification-demande">
+            <h2 id="t-verif" style="margin:0">Vérifiez votre demande avant de l'envoyer</h2>
+            <dl class="details">
+              <dt>Professionnel</dt><dd>{{ v.compte.nom }}</dd>
+              <dt>Besoin</dt><dd>{{ b.saisie.besoin }}</dd>
+              <dt>Date et heure</dt><dd>{{ b.saisie.datePrevue | dateFr: 'dateHeure' }}</dd>
+              <dt>Lieu</dt><dd>{{ b.saisie.commune }}, {{ b.saisie.quartier }}{{ b.saisie.repere ? ', ' + b.saisie.repere : '' }}</dd>
+              <dt>Photos</dt><dd>{{ b.saisie.photos?.length ? b.saisie.photos!.length + ' reprise(s) de la conversation' : 'Aucune' }}</dd>
+            </dl>
+            <p class="aide" style="margin:0">Si le professionnel accepte, il prend la demande et la date. L'accord sur le prix, c'est son devis, s'il en envoie un.</p>
+            <div class="rangee">
+              <button type="button" class="btn btn-primaire" (click)="confirmer()" data-test="confirmer-envoi">{{ enAttente() ? 'Demande en attente du réseau' : 'Confirmer l\'envoi' }}</button>
+              <button type="button" class="btn" (click)="verification.set(false)">Modifier</button>
+            </div>
+          </section>
+        }
+
+        <form class="pile" (ngSubmit)="envoyer()" novalidate [hidden]="verification()">
           @if (v.profil.metiers.length > 1) {
             <div class="champ">
               <label for="metier">Métier</label>
@@ -57,8 +79,24 @@ interface Brouillon {
               [attr.aria-invalid]="!!erreurs().besoin" aria-describedby="besoin-err"></textarea>
             @if (erreurs().besoin) { <span id="besoin-err" class="erreur">{{ erreurs().besoin }}</span> }
           </div>
+          @if (photosConversation().length) {
+            <fieldset class="pile-petite" data-test="photos-conversation">
+              <legend>Photos de votre conversation avec {{ v.compte.nom }}</legend>
+              <p class="aide" style="margin:0">Cochez celles à joindre à la demande.</p>
+              <ul class="liste-nue photos-demande">
+                @for (ph of photosConversation(); track ph.id) {
+                  <li>
+                    <label class="choix-photo">
+                      <input type="checkbox" [checked]="photoChoisie(ph.id)" (change)="basculerPhoto(ph)" [attr.aria-label]="'Joindre ' + libellePhoto(ph)" />
+                      <app-photo [photo]="ph" />
+                    </label>
+                  </li>
+                }
+              </ul>
+            </fieldset>
+          }
           <div class="champ">
-            <label for="date">Date et heure souhaitées</label>
+            <label for="date">{{ photosConversation().length || conversation() ? 'Date et heure convenues' : 'Date et heure souhaitées' }}</label>
             <input id="date" name="date" type="datetime-local" [min]="horloge.maintenant()" [(ngModel)]="b.saisie.datePrevue" (ngModelChange)="garder()"
               [attr.aria-invalid]="!!erreurs().datePrevue" aria-describedby="date-err" />
             @if (erreurs().datePrevue) { <span id="date-err" class="erreur">{{ erreurs().datePrevue }}</span> }
@@ -94,7 +132,7 @@ interface Brouillon {
             </div>
           </fieldset>
           <p class="encart encart-ocre petit">Ne versez jamais d'acompte avant la prestation. Le paiement se fait directement au professionnel.</p>
-          <button type="submit" class="btn btn-primaire btn-bloc" data-test="envoyer-demande">{{ enAttente() ? 'Demande en attente du réseau' : 'Envoyer la demande' }}</button>
+          <button type="submit" class="btn btn-primaire btn-bloc" data-test="envoyer-demande">{{ enAttente() ? 'Demande en attente du réseau' : 'Vérifier et envoyer' }}</button>
           <p class="aide centre">Brouillon conservé automatiquement sur ce téléphone.</p>
         </form>
       } @else {
@@ -102,6 +140,9 @@ interface Brouillon {
       }
     </div>
   `,
+  styles: `.photos-demande { display: flex; flex-wrap: wrap; gap: 8px; }
+    .choix-photo { display: grid; grid-template-columns: auto 110px; gap: 6px; align-items: center; cursor: pointer; min-height: 44px; }
+    .choix-photo input { width: 24px; height: 24px; }`,
 })
 export class DemandePage implements OnInit {
   private readonly profils = inject(Profils);
@@ -113,6 +154,17 @@ export class DemandePage implements OnInit {
   protected readonly reseau = inject(Reseau);
   protected readonly horloge = inject(Horloge);
   readonly proId = input.required<string>();
+  /** Ouverte depuis la conversation (« Envoyer ma demande »). */
+  readonly conversation = input<string | undefined>(undefined);
+  private readonly messagerie = inject(Messagerie);
+  protected readonly verification = signal(false);
+  protected readonly choix = signal(0);
+  protected readonly libellePhoto = libellePhoto;
+  /** Photos jointes par le client dans la conversation avec ce professionnel : la demande propose de les reprendre. */
+  protected readonly photosConversation = computed(() => {
+    const moi = this.comptes.courant();
+    return moi ? photosDuClient(this.messagerie.duCouple(moi.id, this.proId())) : [];
+  });
   protected readonly communes = COMMUNES;
   protected readonly erreurs = signal<Partial<Record<keyof SaisieDemande, string>>>({});
   protected readonly vue = computed(() => this.profils.vue(this.proId()));
@@ -154,6 +206,8 @@ export class DemandePage implements OnInit {
         repere: '',
       },
     };
+    // Depuis la conversation, les photos du client sont proposées cochées ; il peut les retirer.
+    if (!existant && this.conversation()) this.b.saisie.photos = this.photosConversation();
     if (existant && this.reseau.estEnAttente(`envoi:${existant.cle}`)) this.cle.set(existant.cle);
   }
 
@@ -175,6 +229,18 @@ export class DemandePage implements OnInit {
     this.garder();
   }
 
+  protected photoChoisie(id: string): boolean {
+    this.choix();
+    return !!this.b.saisie.photos?.some((p) => p.id === id);
+  }
+
+  protected basculerPhoto(p: PhotoJointe): void {
+    const actuelles = this.b.saisie.photos ?? [];
+    this.b.saisie.photos = actuelles.some((x) => x.id === p.id) ? actuelles.filter((x) => x.id !== p.id) : [...actuelles, p];
+    this.choix.update((n) => n + 1);
+    this.garder();
+  }
+
   protected garder(): void {
     this.brouillons.ecrire(this.cleBrouillon, { cle: this.b.cle, saisie: { ...this.b.saisie } });
   }
@@ -189,6 +255,14 @@ export class DemandePage implements OnInit {
     this.erreurs.set(erreurs);
     if (Object.keys(erreurs).length) return;
     this.garder();
+    // Le client vérifie avant d'envoyer.
+    this.verification.set(true);
+    setTimeout(() => document.querySelector('[data-test="verification-demande"]')?.scrollIntoView({ block: 'start' }), 0);
+  }
+
+  protected confirmer(): void {
+    const client = this.comptes.courant();
+    if (!client || client.role !== 'client') return;
     const r = this.prestations.envoyerDemande(client.id, this.b.saisie, this.b.cle);
     if (!r.ok) {
       this.retours.afficher(r.raison, 'erreur');

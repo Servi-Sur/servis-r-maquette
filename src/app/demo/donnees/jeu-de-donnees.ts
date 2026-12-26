@@ -1,7 +1,8 @@
 import { Devis, EtatCrm, Facture, FicheClient, ParametresPro, RendezVous } from '../../crm/modeles';
 import { totalLignes } from '../../crm/regles/documents';
 import { integrerDemandeAcceptee } from '../../crm/regles/fiches';
-import { Avis, EtatMarketplace, Metier, Prestation, ProfilPro, Signalement, StatutPrestation } from '../../marketplace/modeles';
+import { Acteur, Avis, Conversation, EtapeConversation, EtatMarketplace, MessageConversation, Metier, PhotoJointe, PreferenceRelance, Prestation, ProfilPro, Signalement, StatutPrestation } from '../../marketplace/modeles';
+import { idConversation } from '../../marketplace/regles/messagerie';
 import { Devise, DocumentPartage, LigneDocument } from '../../socle/evenements';
 import { Commune } from '../../socle/referentiel/communes';
 import { TEXTE_CONSENTEMENT } from '../../socle/regles/comptes';
@@ -281,6 +282,11 @@ export function creerJeuDeDemo(): DonneesApplication {
   D('b01', B, ficheDe(B, 'cli-2'), "Réparation de la fuite sous l'évier", 'CDF', [L('Siphon', 1, 18000), L("Main-d'œuvre", 1, 35000)], '2027-01-16T12:00', 'accepte', 'client', { le: '2027-01-17T10:00', encaisseLe: '2027-01-17T10:00' });
   D('b02', B, 'fiche-hb1', 'Remplacement du chauffe-eau', 'USD', [L('Chauffe-eau 80 L', 1, 160), L("Main-d'œuvre", 1, 40)], '2027-03-18T10:00', 'envoye');
 
+  // R19 : Olivier Kasongo a demandé une modification du devis des prises du bureau ; Patrick Mbuyi doit créer la version 2.
+  const a10 = devisListe.find((d) => d.id === 'devis-a10')!;
+  a10.statut = 'modification_demandee';
+  a10.reponse = { date: '2027-03-21T09:10', par: 'client' };
+  a10.modification = { commentaire: 'Pouvez-vous remplacer la goulotte par des prises encastrées ? Je préfère ne pas voir de câbles au mur.', date: '2027-03-21T09:10', par: 'client' };
   crm.devis = devisListe;
   crm.factures = factures;
   crm.parametres = params;
@@ -309,6 +315,94 @@ export function creerJeuDeDemo(): DonneesApplication {
     });
   }
 
+  // ---------- Messagerie (FP14) : 6 conversations cohérentes avec les demandes et devis ----------
+  const photo = (id: string, nom: string): PhotoJointe => ({ id, source: 'exemple', nom });
+  type Item = { date: string; de: Acteur; texte?: string; photos?: PhotoJointe[] } | { date: string; etape: EtapeConversation };
+  const E = (date: string, nature: EtapeConversation['nature'], type: 'demande' | 'devis', id: string, detail: string): Item => ({ date, etape: { nature, cible: { type, id }, detail } });
+  const M = (date: string, de: Acteur, texte: string, photos?: PhotoJointe[]): Item => ({ date, de, texte, photos });
+  /** nonLus : nombre de messages de l'autre que chacun n'a pas encore vus. */
+  const conversation = (client: string, pro: string, items: Item[], nonLus: Partial<Record<Acteur, number>> = {}): Conversation => {
+    const id = idConversation(client, pro);
+    const messages: MessageConversation[] = [...items]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((it, i) => {
+        const base = { id: `msg-${id}-${i + 1}`, cle: `seed-${id}-${i + 1}`, date: it.date };
+        return 'etape' in it ? { ...base, auteur: 'etape' as const, etape: it.etape } : { ...base, auteur: it.de, texte: it.texte, photos: it.photos };
+      });
+    const lu = (cote: Acteur) => {
+      const k = nonLus[cote] ?? 0;
+      if (!k) return messages.length;
+      const positions = messages.map((m, i) => (m.auteur !== cote && m.auteur !== 'etape' ? i : -1)).filter((i) => i >= 0);
+      return positions[positions.length - k];
+    };
+    return { id, clientCompteId: client, proCompteId: pro, creeLe: messages[0].date, messages, lus: { client: lu('client'), pro: lu('pro') }, bloquePar: [] };
+  };
+  const num = (id: string) => devisListe.find((d) => d.id === id)!.numero;
+  const conversations: Conversation[] = [
+    // 1. Photos, pas encore de demande : Mireille et la plombière Grâce Nsimba.
+    conversation(ID_CLIENT_DEMO, ID_PRO_B, [
+      M('2027-03-21T18:40', 'client', "Bonsoir Madame, j'ai une fuite sous l'évier de la cuisine depuis ce matin. Voici une photo.", [photo('ph-c1-1', 'fuite-eau')]),
+      M('2027-03-21T19:05', 'pro', "Bonsoir. D'après la photo, c'est sans doute le joint du siphon. Fermez le robinet sous l'évier en attendant."),
+      M('2027-03-21T19:12', 'client', "Merci. Vous pourriez passer quand, et à peu près combien ?"),
+      M('2027-03-22T07:50', 'pro', "Je peux venir mercredi matin vers 9 h, à Lemba. Comptez entre 20 000 et 35 000 FC selon la pièce. Envoyez-moi la demande si ça vous va."),
+    ], { client: 1 }),
+    // 2. Devis en cours de modification : Olivier Kasongo et Patrick Mbuyi.
+    conversation('cli-6', ID_PRO_A, [
+      M('2027-03-17T10:30', 'client', "Bonjour, il me faut 6 prises dans mon bureau à la Gombe. Vous êtes disponible cette semaine ?"),
+      M('2027-03-17T10:50', 'pro', "Bonjour, oui. Je peux venir mardi 23 à 10 h. Envoyez la demande et je vous fais un devis."),
+      E('2027-03-17T11:00', 'demande_envoyee', 'demande', 'dem-a8', 'Ajout de prises dans le bureau'),
+      E('2027-03-17T14:00', 'demande_acceptee', 'demande', 'dem-a8', 'Ajout de prises dans le bureau'),
+      E('2027-03-20T11:00', 'devis_envoye', 'devis', 'devis-a10', num('devis-a10')),
+      E('2027-03-21T09:10', 'modification_demandee', 'devis', 'devis-a10', num('devis-a10')),
+      M('2027-03-21T09:12', 'client', 'Je vous ai demandé une modification : je préfère des prises encastrées, sans goulotte.'),
+    ], { pro: 1 }),
+    // 3. Messages non lus : Hervé Tshibangu écrit à Patrick Mbuyi, photo à l'appui, puis envoie sa demande.
+    conversation('cli-4', ID_PRO_A, [
+      M('2027-03-21T17:55', 'client', 'Bonsoir, plusieurs prises du salon ne marchent plus, et celle-ci a noirci.', [photo('ph-c3-1', 'prise-abimee')]),
+      M('2027-03-21T18:05', 'pro', "Bonsoir. Ne branchez plus rien sur cette prise. Je peux passer jeudi après-midi."),
+      M('2027-03-21T18:15', 'client', "D'accord pour jeudi 14 h. J'envoie la demande."),
+      E('2027-03-21T18:20', 'demande_envoyee', 'demande', 'dem-a9', 'Plusieurs prises ne marchent plus dans le salon'),
+      M('2027-03-22T08:30', 'client', "Bonjour, vous avez vu ma demande ? Le quartier est Matonge, en face de la pharmacie."),
+      M('2027-03-22T08:40', 'client', 'Merci de me confirmer, je dois prévenir mon bailleur.'),
+    ], { pro: 2 }),
+    // 4. Conversation signalée : demande d'argent d'avance (arnaque).
+    conversation('cli-7', 'pro-19', [
+      M('2027-03-21T13:10', 'client', "Bonjour, mon robinet de la cour fuit. Vous intervenez à Masina ?"),
+      M('2027-03-21T13:30', 'pro', "Oui maman. Envoyez d'abord 20 dollars par mobile money pour le déplacement, sinon je ne viens pas."),
+      M('2027-03-21T13:45', 'client', "On m'a dit de ne jamais payer d'avance. Je préfère payer après le travail."),
+      M('2027-03-21T14:00', 'pro', "Alors cherchez quelqu'un d'autre. Sans avance pas de travail."),
+    ]),
+    // 5. Demande acceptée et nouveau message non lu : Mireille et le plombier Blaise Makiese.
+    conversation(ID_CLIENT_DEMO, 'pro-6', [
+      M('2027-03-13T07:40', 'client', 'Bonjour, le robinet de la cuisine goutte jour et nuit. Vous pouvez passer ?'),
+      E('2027-03-13T08:00', 'demande_envoyee', 'demande', 'dem-m3', 'Robinet de la cuisine qui goutte'),
+      E('2027-03-13T11:00', 'demande_acceptee', 'demande', 'dem-m3', 'Robinet de la cuisine qui goutte'),
+      M('2027-03-13T11:05', 'pro', "Bonjour Madame, je viens le 18 à 11 h. Le changement du robinet coûte environ 25 000 FC, pièce comprise."),
+      M('2027-03-21T19:30', 'pro', "Je n'ai pas pu venir le 18 à cause de la pluie, toutes mes excuses. Je peux passer mercredi 24 à 10 h ?"),
+    ], { client: 1 }),
+    // 6. Historique complet : Didier Mukendi et Patrick Mbuyi, du message à la prestation confirmée.
+    conversation('cli-2', ID_PRO_A, [
+      M('2027-03-02T07:30', 'client', 'Bonjour Patrick, la prise du salon chauffe encore. Vous pouvez repasser ?'),
+      M('2027-03-02T07:40', 'pro', 'Bonjour Didier, oui. Samedi 6 à 9 h, ça vous va ?'),
+      E('2027-03-02T07:45', 'demande_envoyee', 'demande', 'dem-a7', 'Prise du salon qui chauffe'),
+      E('2027-03-02T10:45', 'demande_acceptee', 'demande', 'dem-a7', 'Prise du salon qui chauffe'),
+      E('2027-03-06T13:00', 'devis_envoye', 'devis', 'devis-a08', num('devis-a08')),
+      E('2027-03-07T08:00', 'devis_accepte', 'devis', 'devis-a08', num('devis-a08')),
+      E('2027-03-07T11:00', 'prestation_confirmee', 'demande', 'dem-a7', 'Prise du salon qui chauffe'),
+      M('2027-03-07T11:05', 'client', 'Tout marche bien, merci.'),
+    ]),
+  ];
+  prestations.find((p) => p.id === 'dem-a9')!.photos = [photo('ph-c3-1', 'prise-abimee')];
+  signalements.push({
+    id: 'sig-4', cible: { type: 'conversation', id: idConversation('cli-7', 'pro-19') }, motif: "Arnaque ou demande d'argent d'avance",
+    auteurCompteId: 'cli-7', date: '2027-03-21T14:10', statut: 'ouvert',
+  });
+  // R21 : Grâce Nsimba accepte d'être relancée sur WhatsApp avant d'accepter une demande ; Patrick Mbuyi non.
+  const preferencesRelance: PreferenceRelance[] = [
+    { compteId: ID_PRO_B, avantAcceptation: true, date: '2026-12-01T10:00' },
+    { compteId: ID_PRO_A, avantAcceptation: false, date: '2026-12-01T10:00' },
+  ];
+
   // ---------- Socle : notifications, boîte d'envoi ----------
   const notifications: Notification[] = [
     { id: 'notif-s1', compteId: A, texte: 'Nouvelle demande de Hervé Tshibangu : Plusieurs prises ne marchent plus dans le salon', lien: '/espace-pro/demandes/dem-a9', date: '2027-03-21T18:20', lue: false },
@@ -332,7 +426,7 @@ export function creerJeuDeDemo(): DonneesApplication {
     brouillons: {},
     tentativesDoublon: [{ id: 'dbl-s1', telephone: tel(29), nom: 'Dieudonné E.', date: '2027-03-15T21:10', compteExistantId: 'pro-19' }],
   };
-  const marketplace: EtatMarketplace = { profils, prestations, avis, signalements, documentsRecus };
+  const marketplace: EtatMarketplace = { profils, prestations, avis, signalements, documentsRecus, conversations, preferencesRelance };
 
   return { sequence: SEQUENCE_INITIALE, tranches: { socle, marketplace, crm } };
 }

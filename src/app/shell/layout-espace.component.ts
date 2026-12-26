@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
+import { Messagerie } from '../marketplace/services/messagerie.service';
 import { Moderation } from '../marketplace/services/moderation.service';
 import { Prestations } from '../marketplace/services/prestations.service';
 import { Communication } from '../socle/communication.service';
@@ -13,6 +14,8 @@ interface Lien {
   libelle: string;
   icone: string;
   compteur?: number;
+  /** Texte lu par les lecteurs d'écran après le compteur. */
+  suffixe?: string;
   exact?: boolean;
 }
 
@@ -42,7 +45,7 @@ interface Lien {
             @for (l of liens(); track l.lien) {
               <li><a [routerLink]="l.lien" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: !!l.exact }">
                 <app-icone [nom]="l.icone" />{{ l.libelle }}
-                @if (l.compteur) { <span class="compteur">{{ l.compteur }}<span class="visuellement-cache"> en attente</span></span> }
+                @if (l.compteur) { <span class="compteur">{{ l.compteur }}<span class="visuellement-cache"> {{ l.suffixe ?? 'en attente' }}</span></span> }
               </a></li>
             }
           </ul>
@@ -88,6 +91,7 @@ export class LayoutEspace {
   private readonly prestations = inject(Prestations);
   private readonly moderation = inject(Moderation);
   private readonly com = inject(Communication);
+  private readonly messagerie = inject(Messagerie);
   protected readonly ouvert = signal(false);
   protected readonly estAdmin = computed(() => this.comptes.role() === 'admin');
   protected readonly accueil = computed(() => (this.estAdmin() ? '/admin' : '/espace-pro'));
@@ -105,6 +109,7 @@ export class LayoutEspace {
     const attente = this.prestations.duPro(id).filter((p) => p.statut === 'envoyee').length;
     return [
       { lien: '/espace-pro', libelle: 'Tableau de bord', icone: 'maison', exact: true },
+      { lien: '/espace-pro/messages', libelle: 'Messages', icone: 'message', compteur: this.messagerie.totalNonLus(id), suffixe: 'non lus' },
       { lien: '/espace-pro/demandes', libelle: 'Demandes reçues', icone: 'enveloppe', compteur: attente },
       { lien: '/espace-pro/planning', libelle: 'Planning', icone: 'calendrier' },
       { lien: '/espace-pro/clients', libelle: 'Fichier clients', icone: 'utilisateurs' },

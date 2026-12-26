@@ -74,9 +74,15 @@ export class Moderation {
     this.mkt.modifier((e) => ({ ...e, signalements: [...e.signalements, s] }));
   }
 
-  /** Compte visé par un signalement : le professionnel du profil, ou l'auteur de l'avis. */
+  /** Compte visé par un signalement : le professionnel du profil, l'auteur de l'avis, ou l'interlocuteur de la conversation. */
   compteVise(s: Signalement): string | undefined {
     if (s.cible.type === 'profil') return s.cible.id;
+    if (s.cible.type === 'conversation') {
+      const id = s.cible.id;
+      const c = this.mkt.etat().conversations.find((x) => x.id === id);
+      if (!c) return undefined;
+      return c.clientCompteId === s.auteurCompteId ? c.proCompteId : c.clientCompteId;
+    }
     const avisId = s.cible.id;
     return this.mkt.etat().avis.find((a) => a.id === avisId)?.clientCompteId;
   }
@@ -85,11 +91,13 @@ export class Moderation {
     const s = this.mkt.etat().signalements.find((x) => x.id === signalementId);
     if (!s || s.statut !== 'ouvert') return 'Ce signalement est déjà traité.';
     const date = this.horloge.maintenant();
+    // R20 : un message envoyé ne se supprime pas ; pour une conversation, on suspend ou on classe.
+    if (action === 'retirer' && s.cible.type === 'conversation') return 'Une conversation ne se retire pas : suspendez le compte ou classez.';
     if (action === 'retirer') {
       if (s.cible.type === 'profil') {
         const id = s.cible.id;
         this.profils.majProfil(id, (p) => ({ ...p, retire: true }));
-      } else {
+      } else if (s.cible.type === 'avis') {
         const id = s.cible.id;
         this.mkt.modifier((e) => ({ ...e, avis: e.avis.map((a) => (a.id === id ? { ...a, retire: true } : a)) }));
       }
