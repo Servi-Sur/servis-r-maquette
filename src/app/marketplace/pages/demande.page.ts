@@ -5,6 +5,7 @@ import { Brouillons } from '../../socle/brouillons.service';
 import { Comptes } from '../../socle/comptes.service';
 import { Horloge } from '../../socle/horloge.service';
 import { COMMUNES } from '../../socle/referentiel/communes';
+import { formatPosition, PositionGps, positionSimulee } from '../../socle/referentiel/plan';
 import { Reseau } from '../../socle/reseau.service';
 import { ajouterJours } from '../../socle/temps';
 import { Icone } from '../../socle/ui/icone.component';
@@ -80,6 +81,17 @@ interface Brouillon {
               <label for="repere">Point de repère (facultatif)</label>
               <input id="repere" name="repere" type="text" placeholder="Exemple : en face de l'école primaire" [(ngModel)]="b.saisie.repere" (ngModelChange)="garder()" />
             </div>
+            <div class="champ">
+              <span class="gras">Position GPS (facultative)</span>
+              @if (b.saisie.position; as pos) {
+                <p class="encart petit" data-test="position-gps">Position simulée : {{ position(pos) }} (à {{ pos.precisionMetres }} m près).
+                  Maquette : aucune position réelle n'est lue.</p>
+                <button type="button" class="btn btn-neutre" (click)="retirerPosition()">Retirer la position</button>
+              } @else {
+                <button type="button" class="btn btn-neutre" (click)="ajouterPosition()" data-test="ajouter-gps"><app-icone nom="carte" />Ajouter ma position (simulée)</button>
+                <span class="aide">Utile si l'adresse est difficile à trouver. La commune, le quartier et le repère suffisent.</span>
+              }
+            </div>
           </fieldset>
           <p class="encart encart-ocre petit">Ne versez jamais d'acompte avant la prestation. Le paiement se fait directement au professionnel.</p>
           <button type="submit" class="btn btn-primaire btn-bloc" data-test="envoyer-demande">{{ enAttente() ? 'Demande en attente du réseau' : 'Envoyer la demande' }}</button>
@@ -147,6 +159,20 @@ export class DemandePage implements OnInit {
 
   protected libelle(m: Metier): string {
     return libelleMetier(m);
+  }
+
+  protected position(p: PositionGps): string {
+    return formatPosition(p);
+  }
+
+  protected ajouterPosition(): void {
+    this.b.saisie.position = positionSimulee(this.b.saisie.commune, this.b.cle);
+    this.garder();
+  }
+
+  protected retirerPosition(): void {
+    this.b.saisie.position = undefined;
+    this.garder();
   }
 
   protected garder(): void {

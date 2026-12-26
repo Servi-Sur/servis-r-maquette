@@ -1,4 +1,5 @@
 import { computed, inject, Injectable } from '@angular/core';
+import { PositionGps } from '../../socle/referentiel/plan';
 import { BusEvenements } from '../../socle/bus.service';
 import { Communication } from '../../socle/communication.service';
 import { Comptes } from '../../socle/comptes.service';
@@ -19,6 +20,7 @@ export interface SaisieDemande {
   commune: Commune;
   quartier: string;
   repere: string;
+  position?: PositionGps;
 }
 
 interface ChargeEnvoi extends SaisieDemande {
@@ -128,6 +130,7 @@ export class Prestations {
       commune: c.commune,
       quartier: c.quartier.trim(),
       repere: c.repere.trim(),
+      position: c.position,
       statut: 'envoyee',
       historique: [{ statut: 'envoyee', date: maintenant, par: 'client' }],
       creeLe: maintenant,

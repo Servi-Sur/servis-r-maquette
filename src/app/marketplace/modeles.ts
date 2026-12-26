@@ -1,4 +1,5 @@
 import { Commune } from '../socle/referentiel/communes';
+import { PositionGps } from '../socle/referentiel/plan';
 import { Devise, DocumentPartage } from '../socle/evenements';
 import { Horodatage } from '../socle/temps';
 
@@ -85,6 +86,8 @@ export interface Prestation {
   commune: Commune;
   quartier: string;
   repere: string;
+  /** FA6 : position GPS facultative, simulée dans la maquette. */
+  position?: PositionGps;
   statut: StatutPrestation;
   historique: EtapePrestation[];
   creeLe: Horodatage;

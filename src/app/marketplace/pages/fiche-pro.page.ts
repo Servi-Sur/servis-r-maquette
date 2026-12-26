@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { MarqueurPlan, PlanKinshasa } from '../../socle/ui/plan-kinshasa.component';
 import { RouterLink } from '@angular/router';
 import { Comptes } from '../../socle/comptes.service';
 import { Horloge } from '../../socle/horloge.service';
@@ -17,7 +18,7 @@ import { Signaler } from '../ui/signaler.component';
 @Component({
   selector: 'app-fiche-pro',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Avatar, Icone, DateFrPipe, MontantPipe, Illustration, BadgeVerification, ReputationComponent, Etoiles, Signaler],
+  imports: [RouterLink, Avatar, Icone, DateFrPipe, MontantPipe, Illustration, BadgeVerification, ReputationComponent, Etoiles, Signaler, PlanKinshasa],
   template: `
     <div class="conteneur pile">
       <p class="fil"><a routerLink="/recherche" [queryParams]="{ metier: vue()?.profil?.metiers?.[0] }">Retour aux résultats</a></p>
@@ -59,6 +60,7 @@ import { Signaler } from '../ui/signaler.component';
               <p>{{ v.profil.description || 'Pas encore de description.' }}</p>
               <h3>Zone d'intervention</h3>
               <p>{{ v.profil.commune }}{{ v.profil.zones.length ? ', ' + v.profil.zones.join(', ') : '' }}</p>
+              <app-plan-kinshasa [centre]="v.profil.commune" [marqueurs]="marqueurZone()" [titre]="'Commune et zones de ' + v.compte.nom + ' sur le plan schématique'" />
               <h3>Disponibilités</h3>
               <p>{{ v.profil.disponibilites || 'Non précisées.' }}</p>
             </section>
@@ -136,6 +138,10 @@ export class FicheProPage {
 
   protected readonly vue = computed(() => this.profils.vue(this.id()));
   protected readonly avis = computed(() => this.avisService.duPro(this.id()));
+  protected readonly marqueurZone = computed<MarqueurPlan[]>(() => {
+    const v = this.vue();
+    return v ? [{ id: v.compte.id, commune: v.profil.commune, libelle: v.compte.nom, verifie: v.verifie, lien: `/professionnels/${v.compte.id}` }] : [];
+  });
   protected readonly metiers = computed(() => this.vue()?.profil.metiers.map(libelleMetier).join(', ') ?? '');
   protected readonly anciennete = computed(() => {
     const t = formatAnciennete(this.vue()!.compte.creeLe, this.horloge.maintenant());

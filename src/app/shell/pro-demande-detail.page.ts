@@ -9,6 +9,7 @@ import { Communication } from '../socle/communication.service';
 import { Comptes } from '../socle/comptes.service';
 import { Horloge } from '../socle/horloge.service';
 import { Reseau } from '../socle/reseau.service';
+import { formatPosition, PositionGps } from '../socle/referentiel/plan';
 import { formatTelephone } from '../socle/referentiel/telephone';
 import { AccesRefuse } from '../socle/ui/acces-refuse.component';
 import { Icone } from '../socle/ui/icone.component';
@@ -49,6 +50,7 @@ import { Retours } from '../socle/ui/retours.service';
               <dt>Téléphone</dt><dd>@if (contact()) { {{ telClient() | telephone }} } @else { {{ telClient() | telephone: true }} <span class="petit discret">(visible après acceptation)</span> }</dd>
               <dt>Date souhaitée</dt><dd>{{ p.datePrevue | dateFr: 'dateHeure' }}</dd>
               <dt>Lieu</dt><dd>{{ p.commune }}, {{ p.quartier }}{{ p.repere ? ', ' + p.repere : '' }}</dd>
+              @if (p.position; as pos) { <dt>Position GPS</dt><dd>{{ position(pos) }} (simulée, à {{ pos.precisionMetres }} m près)</dd> }
               <dt>Reçue le</dt><dd>{{ p.creeLe | dateFr: 'dateHeure' }}</dd>
             </dl>
             @if (contact() && (p.statut === 'acceptee' || p.statut === 'realisee')) {
@@ -117,6 +119,10 @@ export class ProDemandeDetailPage {
   protected readonly attente = computed(() =>
     this.reseau.fileAttente().some((a) => a.cle.startsWith(`transition:${this.id()}:`)),
   );
+
+  protected position(p: PositionGps): string {
+    return formatPosition(p);
+  }
 
   protected async changer(vers: StatutPrestation): Promise<void> {
     const p = this.p();
