@@ -14,6 +14,9 @@ export const ROUTES_MARKETPLACE_PUBLIQUES: Routes = [
   { path: 'contacter/:proId', title: 'Contacter un professionnel', loadComponent: () => import('./pages/contacter.page').then((m) => m.ContacterPage) },
   { path: 'messages', title: 'Messages', canActivate: [exigerRole('client')], loadComponent: () => import('./pages/messages.page').then((m) => m.MessagesPage) },
   { path: 'messages/:id', title: 'Conversation', canActivate: [exigerRole('client')], loadComponent: () => import('./pages/conversation.page').then((m) => m.ConversationPage) },
+  { path: 'messages/:id/relance', title: 'Relancer sur WhatsApp', canActivate: [exigerRole('client')], loadComponent: () => import('./pages/relance.page').then((m) => m.RelancePage) },
+  // R21 : lien envoyé par WhatsApp, qui demande de se connecter.
+  { path: 'conversation/:id', title: 'Conversation', loadComponent: () => import('./pages/lien-conversation.page').then((m) => m.LienConversationPage) },
 ];
 
 /** Écrans marketplace de l'espace professionnel. */
@@ -23,6 +26,7 @@ export const ROUTES_MARKETPLACE_PRO: Routes = [
   { path: 'avis', title: 'Mes avis', loadComponent: () => import('./pages/pro-avis.page').then((m) => m.ProAvisPage) },
   { path: 'messages', title: 'Messages', loadComponent: () => import('./pages/messages.page').then((m) => m.MessagesPage) },
   { path: 'messages/:id', title: 'Conversation', loadComponent: () => import('./pages/conversation.page').then((m) => m.ConversationPage) },
+  { path: 'messages/:id/relance', title: 'Relancer sur WhatsApp', loadComponent: () => import('./pages/relance.page').then((m) => m.RelancePage) },
 ];
 
 /** Vérification et modération. */
