@@ -24,20 +24,20 @@ import { Crm } from '../services/crm.service';
             </div>
             @if (lignes(dv).length === 0) { <p class="discret">Aucune facture dans cette devise.</p> }
             @else {
-              <table class="tableau">
+              <div class="tableau-conteneur"><table class="tableau" role="table">
                 <caption class="visuellement-cache">Revenus par mois en {{ dv }}</caption>
-                <thead><tr><th>Mois</th><th class="droite">Facturé</th><th class="droite">Encaissé</th><th><span class="visuellement-cache">Part encaissée</span></th></tr></thead>
-                <tbody>
+                <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Mois</th><th role="columnheader" scope="col" class="droite">Facturé</th><th role="columnheader" scope="col" class="droite">Encaissé</th><th role="columnheader" scope="col"><span class="visuellement-cache">Part encaissée</span></th></tr></thead>
+                <tbody role="rowgroup">
                   @for (l of lignes(dv); track l.mois) {
-                    <tr>
-                      <td>{{ l.mois + '-01' | dateFr: 'mois' }}</td>
-                      <td class="droite nombre">{{ l.facture | montant: dv }}</td>
-                      <td class="droite nombre">{{ l.encaisse | montant: dv }}</td>
-                      <td class="barre-cellule"><span class="barre" [style.width.%]="largeur(dv, l.encaisse)" aria-hidden="true"></span></td>
+                    <tr role="row">
+                      <td role="cell" data-nom="Mois">{{ l.mois + '-01' | dateFr: 'mois' }}</td>
+                      <td role="cell" data-nom="Facturé" class="droite nombre">{{ l.facture | montant: dv }}</td>
+                      <td role="cell" data-nom="Encaissé" class="droite nombre">{{ l.encaisse | montant: dv }}</td>
+                      <td role="cell" data-nom="Part encaissée" class="barre-cellule"><span class="barre" [style.width.%]="largeur(dv, l.encaisse)" aria-hidden="true"></span></td>
                     </tr>
                   }
                 </tbody>
-              </table>
+              </table></div>
             }
           </section>
         }
@@ -47,7 +47,8 @@ import { Crm } from '../services/crm.service';
   styles: `.chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .chiffres p { margin: 0; } .valeur { font-size: 1.125rem; font-weight: 600; }
     .barre-cellule { width: 30%; vertical-align: middle; }
-    .barre { display: block; height: 10px; background: var(--vert); border-radius: 4px; min-width: 2px; }`,
+    .barre { display: block; height: 10px; background: var(--vert); border-radius: 4px; min-width: 2px; }
+    @media screen and (max-width: 719px) { .barre-cellule { width: auto; } .barre { margin-top: 5px; } }`,
 })
 export class RevenusPage {
   private readonly crm = inject(Crm);

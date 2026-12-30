@@ -9,18 +9,16 @@ import { Messagerie } from '../services/messagerie.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (moi(); as c) {
-      <div class="case">
+      <label class="case">
         <input id="relance-avant" type="checkbox" [checked]="active()" (change)="changer($any($event.target).checked)" data-test="preference-relance" />
-        <label for="relance-avant">
+        <span class="texte">
           {{ c.role === 'pro' ? "J'accepte d'être relancé sur WhatsApp avant d'accepter une demande" : "J'accepte qu'un professionnel me relance sur WhatsApp avant d'avoir accepté ma demande" }}
           <span class="aide">Votre numéro sera visible.</span>
-        </label>
-      </div>
+        </span>
+      </label>
     }
   `,
-  styles: `.case { display: flex; gap: 10px; align-items: flex-start; }
-    .case input { width: 24px; height: 24px; margin-top: 2px; flex: none; }
-    .case label { display: grid; gap: 2px; cursor: pointer; min-height: 44px; }`,
+  styles: `.texte { display: grid; gap: 2px; }`,
 })
 export class PreferenceRelance {
   private readonly comptes = inject(Comptes);

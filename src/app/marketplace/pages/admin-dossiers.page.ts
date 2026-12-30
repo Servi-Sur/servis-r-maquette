@@ -90,7 +90,6 @@ import { Profils } from '../services/profils.service';
   `,
   styles: `.dispo { display: grid; gap: 16px; } @media (min-width: 1000px) { .dispo.avec-detail { grid-template-columns: 1fr 1fr; } }
     .ligne { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-    .choisi { border-color: var(--vert); border-width: 2px; }
     .sous-titre { margin-top: 24px; }`,
 })
 export class AdminDossiersPage {

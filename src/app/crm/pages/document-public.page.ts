@@ -15,7 +15,7 @@ import { DocumentImprimable } from '../ui/document.component';
       @switch (lecture().statut) {
         @case ('valide') {
           @if (lecture(); as l) { @if (l.statut === 'valide') {
-            <p class="encart non-imprime" data-test="document-public">
+            <p class="encart encart-bleu non-imprime" data-test="document-public">
               Document partagé par {{ l.vue.emetteur.nom }} avec Servisûr Pro. Lien valable jusqu'au {{ l.lien.expireLe | dateFr: 'date' }}. Aucun compte n'est nécessaire.
             </p>
             <div class="rangee non-imprime">

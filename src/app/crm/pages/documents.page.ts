@@ -27,44 +27,46 @@ import { StatutDevisComponent } from '../ui/statuts.component';
       @if (onglet() === 'devis') {
         <div class="filtres rangee" role="group" aria-label="Filtrer par statut">
           @for (f of filtres; track f.code) {
-            <button type="button" class="btn petit" [class.btn-primaire]="filtre() === f.code" [class.btn-neutre]="filtre() !== f.code" [attr.aria-pressed]="filtre() === f.code" (click)="filtre.set(f.code)">{{ f.libelle }}</button>
+            <button type="button" class="btn btn-neutre" [attr.aria-pressed]="filtre() === f.code" (click)="filtre.set(f.code)">{{ f.libelle }}</button>
           }
         </div>
-        @if (devis().length === 0) { <p class="vide">Aucun devis.</p> }
+        @if (devis().length === 0) { <p class="vide">Aucun devis.</p> } @else {
         <div class="tableau-conteneur">
-          <table class="tableau">
-            <thead><tr><th>Numéro</th><th>Client</th><th>Objet</th><th class="droite">Total</th><th>Statut</th></tr></thead>
-            <tbody>
+          <table class="tableau" role="table">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Numéro</th><th role="columnheader" scope="col">Client</th><th role="columnheader" scope="col">Objet</th><th role="columnheader" scope="col" class="droite">Total</th><th role="columnheader" scope="col">Statut</th></tr></thead>
+            <tbody role="rowgroup">
               @for (d of devis(); track d.id) {
-                <tr>
-                  <td><a [routerLink]="['/espace-pro/devis', d.id]">{{ d.numero }}</a>@if ((d.version ?? 1) > 1) { <span class="petit"> v{{ d.version }}</span> }<br /><span class="petit discret">{{ d.creeLe | dateFr: 'court' }}</span></td>
-                  <td>{{ crm.nomFiche(d.ficheId) }}</td>
-                  <td>{{ d.objet }}</td>
-                  <td class="droite nombre">{{ total(d.lignes) | montant: d.devise }}</td>
-                  <td><app-statut-devis [devis]="d" /></td>
+                <tr role="row">
+                  <td role="cell" data-nom="Numéro"><a [routerLink]="['/espace-pro/devis', d.id]">{{ d.numero }}</a>@if ((d.version ?? 1) > 1) { <span class="petit"> v{{ d.version }}</span> }<br /><span class="petit discret">{{ d.creeLe | dateFr: 'court' }}</span></td>
+                  <td role="cell" data-nom="Client">{{ crm.nomFiche(d.ficheId) }}</td>
+                  <td role="cell" data-nom="Objet">{{ d.objet }}</td>
+                  <td role="cell" data-nom="Total" class="droite nombre">{{ total(d.lignes) | montant: d.devise }}</td>
+                  <td role="cell" data-nom="Statut"><app-statut-devis [devis]="d" /></td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
+        }
       } @else {
-        @if (crm.factures().length === 0) { <p class="vide">Aucune facture. Une facture naît d'un devis accepté.</p> }
+        @if (crm.factures().length === 0) { <p class="vide">Aucune facture. Une facture naît d'un devis accepté.</p> } @else {
         <div class="tableau-conteneur">
-          <table class="tableau">
-            <thead><tr><th>Numéro</th><th>Client</th><th>Émise le</th><th class="droite">Montant</th><th>Encaissement</th></tr></thead>
-            <tbody>
+          <table class="tableau" role="table">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Numéro</th><th role="columnheader" scope="col">Client</th><th role="columnheader" scope="col">Émise le</th><th role="columnheader" scope="col" class="droite">Montant</th><th role="columnheader" scope="col">Encaissement</th></tr></thead>
+            <tbody role="rowgroup">
               @for (f of crm.factures(); track f.id) {
-                <tr>
-                  <td><a [routerLink]="['/espace-pro/factures', f.id]">{{ f.numero }}</a></td>
-                  <td>{{ f.client.nom }}</td>
-                  <td>{{ f.emiseLe | dateFr: 'court' }}</td>
-                  <td class="droite nombre">{{ f.total | montant: f.devise }}</td>
-                  <td><span class="pastille" [class.ton-vert]="f.encaisseLe" [class.ton-ocre]="!f.encaisseLe"><app-icone [nom]="f.encaisseLe ? 'check' : 'sablier'" [taille]="14" />{{ f.encaisseLe ? 'Encaissée le ' + (f.encaisseLe | dateFr: 'court') : 'À encaisser' }}</span></td>
+                <tr role="row">
+                  <td role="cell" data-nom="Numéro"><a [routerLink]="['/espace-pro/factures', f.id]">{{ f.numero }}</a></td>
+                  <td role="cell" data-nom="Client">{{ f.client.nom }}</td>
+                  <td role="cell" data-nom="Émise le">{{ f.emiseLe | dateFr: 'court' }}</td>
+                  <td role="cell" data-nom="Montant" class="droite nombre">{{ f.total | montant: f.devise }}</td>
+                  <td role="cell" data-nom="Encaissement"><span class="pastille" [class.ton-vert]="f.encaisseLe" [class.ton-ocre]="!f.encaisseLe"><app-icone [nom]="f.encaisseLe ? 'check' : 'sablier'" [taille]="14" />{{ f.encaisseLe ? 'Encaissée le ' + (f.encaisseLe | dateFr: 'court') : 'À encaisser' }}</span></td>
                 </tr>
               }
             </tbody>
           </table>
         </div>
+        }
       }
 
       <details class="carte">

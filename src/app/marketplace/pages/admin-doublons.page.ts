@@ -39,14 +39,14 @@ import { Illustration } from '../ui/illustration.component';
         @if (moderation.tentativesDoublon().length === 0) {
           <p class="vide">Aucune tentative.</p>
         } @else {
-          <table class="tableau">
-            <thead><tr><th>Date</th><th>Nom saisi</th><th>Numéro</th><th>Compte existant</th></tr></thead>
-            <tbody>
+          <div class="tableau-conteneur"><table class="tableau" role="table">
+            <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Date</th><th role="columnheader" scope="col">Nom saisi</th><th role="columnheader" scope="col">Numéro</th><th role="columnheader" scope="col">Compte existant</th></tr></thead>
+            <tbody role="rowgroup">
               @for (t of moderation.tentativesDoublon(); track t.id) {
-                <tr><td>{{ t.date | dateFr: 'dateHeure' }}</td><td>{{ t.nom }}</td><td class="nombre">{{ t.telephone | telephone }}</td><td>{{ comptes.nom(t.compteExistantId) }}</td></tr>
+                <tr role="row"><td role="cell" data-nom="Date">{{ t.date | dateFr: 'dateHeure' }}</td><td role="cell" data-nom="Nom saisi">{{ t.nom }}</td><td role="cell" data-nom="Numéro" class="nombre">{{ t.telephone | telephone }}</td><td role="cell" data-nom="Compte existant">{{ comptes.nom(t.compteExistantId) }}</td></tr>
               }
             </tbody>
-          </table>
+          </table></div>
         }
       </section>
     </div>

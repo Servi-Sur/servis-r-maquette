@@ -22,7 +22,7 @@ import { Messagerie } from '../services/messagerie.service';
         <div class="conteneur"><app-acces-refuse [message]="p.raison" [retour]="retour()" /></div>
       } @else {
         <div class="pile" [class.conteneur]="p.cote === 'client'" [class.conteneur-etroit]="p.cote === 'client'">
-          <a class="btn-lien" [routerLink]="retour()"><app-icone nom="gauche" [taille]="16" />Retour à la conversation</a>
+          <a class="btn btn-lien" [routerLink]="retour()"><app-icone nom="gauche" [taille]="16" />Retour à la conversation</a>
           <h1>Relancer sur WhatsApp</h1>
           <p class="encart encart-bleu">Maquette : WhatsApp ne s'ouvre pas et les numéros sont fictifs. L'écran ci-dessous simule la conversation WhatsApp avec {{ p.destinataire.nom }}.</p>
           <app-whatsapp [nom]="p.destinataire.nom" [telephone]="p.destinataire.telephone" [apercu]="apercu" [(message)]="message" [envoye]="envoye()" [heure]="heure()" (envoyer)="envoyer()" />

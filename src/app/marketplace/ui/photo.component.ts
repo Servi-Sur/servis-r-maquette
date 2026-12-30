@@ -7,7 +7,7 @@ import { libellePhoto } from '../regles/messagerie';
   selector: 'app-photo',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<img [src]="src()" [alt]="libelle()" loading="lazy" decoding="async" />`,
-  styles: `:host { display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--bordure); background: #fff; }
+  styles: `:host { display: block; border-radius: var(--rayon); overflow: hidden; border: 1px solid var(--bordure); background: #fff; }
     img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 4 / 3; }`,
 })
 export class Photo {

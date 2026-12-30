@@ -40,7 +40,7 @@ const STATUTS: Record<string, { texte: string; ton: string }> = {
                 }
               </div>
               @if (docs.remplacant(d.id)) {
-                <p class="petit encart" style="margin:0" data-test="ancienne-version">Version remplacée, en lecture seule : elle ne peut plus être acceptée. Répondez à la dernière version.</p>
+                <p class="petit encart encart-bleu" style="margin:0" data-test="ancienne-version">Version remplacée, en lecture seule : elle ne peut plus être acceptée. Répondez à la dernière version.</p>
               }
               <p class="petit" style="margin:0">{{ d.proNom }} · {{ d.date | dateFr }}</p>
               <ul class="petit">

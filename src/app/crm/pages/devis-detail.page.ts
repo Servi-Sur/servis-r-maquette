@@ -46,14 +46,14 @@ import { StatutDevisComponent } from '../ui/statuts.component';
                 @if (d.reponse) { <dt>Réponse</dt><dd>{{ d.statut === 'accepte' ? 'Accepté' : 'Refusé' }} le {{ d.reponse.date | dateFr }} {{ d.reponse.par === 'client' ? 'par le client depuis son espace' : '(déclaré par vous)' }}</dd> }
               </dl>
               <div class="tableau-conteneur">
-                <table class="tableau">
-                  <thead><tr><th>Désignation</th><th class="droite">Qté</th><th class="droite">Prix unitaire</th><th class="droite">Montant</th></tr></thead>
-                  <tbody>
+                <table class="tableau" role="table">
+                  <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Désignation</th><th role="columnheader" scope="col" class="droite">Qté</th><th role="columnheader" scope="col" class="droite">Prix unitaire</th><th role="columnheader" scope="col" class="droite">Montant</th></tr></thead>
+                  <tbody role="rowgroup">
                     @for (l of d.lignes; track $index) {
-                      <tr><td>{{ l.libelle }}</td><td class="droite">{{ l.quantite }}</td><td class="droite nombre">{{ l.prixUnitaire | montant: d.devise }}</td><td class="droite nombre">{{ l.quantite * l.prixUnitaire | montant: d.devise }}</td></tr>
+                      <tr role="row"><td role="cell" data-nom="Désignation">{{ l.libelle }}</td><td role="cell" data-nom="Quantité" class="droite">{{ l.quantite }}</td><td role="cell" data-nom="Prix unitaire" class="droite nombre">{{ l.prixUnitaire | montant: d.devise }}</td><td role="cell" data-nom="Montant" class="droite nombre">{{ l.quantite * l.prixUnitaire | montant: d.devise }}</td></tr>
                     }
                   </tbody>
-                  <tfoot><tr><th colspan="3" class="droite">Total</th><th class="droite nombre">{{ total() | montant: d.devise }}</th></tr></tfoot>
+                  <tfoot role="rowgroup"><tr role="row"><th role="cell" colspan="3" class="droite">Total</th><th role="cell" class="droite nombre">{{ total() | montant: d.devise }}</th></tr></tfoot>
                 </table>
               </div>
             </section>

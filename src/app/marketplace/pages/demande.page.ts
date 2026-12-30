@@ -36,13 +36,13 @@ interface Brouillon {
         <h1>Demande à {{ v.compte.nom }}</h1>
 
         @if (enAttente()) {
-          <div class="encart encart-ocre" role="status" data-test="attente-reseau">
-            <p class="gras" style="margin:0"><app-icone nom="reseauCoupe" [taille]="18" /> Pas de réseau : demande en attente</p>
+          <div class="encart encart-ocre encart-reseau" role="status" data-test="attente-reseau">
+            <p class="gras" style="margin:0">Pas de réseau : demande en attente</p>
             <p class="petit" style="margin:0">Votre demande est gardée sur ce téléphone. Elle partira une seule fois, automatiquement, au retour du réseau. Vous pouvez quitter cette page.</p>
           </div>
         } @else if (!reseau.enLigne()) {
-          <div class="encart encart-bleu" role="status">
-            <p class="petit" style="margin:0"><app-icone nom="reseauCoupe" [taille]="16" /> Pas de réseau. Vous pouvez remplir le formulaire : rien ne sera perdu.</p>
+          <div class="encart encart-bleu encart-reseau" role="status">
+            <p class="petit" style="margin:0">Pas de réseau. Vous pouvez remplir le formulaire : rien ne sera perdu.</p>
           </div>
         }
 
@@ -141,8 +141,7 @@ interface Brouillon {
     </div>
   `,
   styles: `.photos-demande { display: flex; flex-wrap: wrap; gap: 8px; }
-    .choix-photo { display: grid; grid-template-columns: auto 110px; gap: 6px; align-items: center; cursor: pointer; min-height: 44px; }
-    .choix-photo input { width: 24px; height: 24px; }`,
+    .choix-photo { display: grid; grid-template-columns: auto 110px; gap: 6px; align-items: center; cursor: pointer; min-height: 44px; }`,
 })
 export class DemandePage implements OnInit {
   private readonly profils = inject(Profils);

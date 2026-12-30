@@ -73,14 +73,15 @@ import { Signaler } from '../ui/signaler.component';
             <section class="carte" aria-labelledby="t-tarifs">
               <h2 id="t-tarifs">Tarifs indicatifs</h2>
               @if (v.profil.tarifs.length) {
-                <table class="tableau">
+                <div class="tableau-conteneur"><table class="tableau" role="table">
                   <caption class="visuellement-cache">Tarifs indicatifs</caption>
-                  <tbody>
+                  <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Prestation</th><th role="columnheader" scope="col" class="droite">Prix</th></tr></thead>
+                  <tbody role="rowgroup">
                     @for (t of v.profil.tarifs; track $index) {
-                      <tr><td>{{ t.libelle }}</td><td class="droite nombre">{{ t.montant | montant: t.devise }}</td></tr>
+                      <tr role="row"><td role="cell" data-nom="Prestation">{{ t.libelle }}</td><td role="cell" data-nom="Prix" class="droite nombre">{{ t.montant | montant: t.devise }}</td></tr>
                     }
                   </tbody>
-                </table>
+                </table></div>
                 <p class="aide">Prix donnés par le professionnel, à confirmer par un devis.</p>
               } @else { <p class="discret">Aucun tarif indiqué.</p> }
             </section>
@@ -107,7 +108,7 @@ import { Signaler } from '../ui/signaler.component';
                     <div class="rangee"><app-etoiles [note]="a.note" /><span class="gras">{{ nomAuteur(a.clientCompteId) }}</span><span class="petit discret">{{ a.date | dateFr }}</span></div>
                     @if (a.commentaire) { <p style="margin:0">{{ a.commentaire }}</p> }
                     @if (a.reponse) {
-                      <div class="reponse petit"><span class="gras">Réponse du professionnel :</span> {{ a.reponse.texte }}</div>
+                      <div class="citation petit"><span class="gras">Réponse du professionnel :</span> {{ a.reponse.texte }}</div>
                     }
                     <app-signaler [cible]="{ type: 'avis', id: a.id }" libelle="cet avis" />
                   </li>
@@ -132,7 +133,6 @@ import { Signaler } from '../ui/signaler.component';
     @media (min-width: 900px) { .entete { grid-template-columns: auto 1fr 280px; } .entete .actions { grid-column: auto; } }
     .galerie { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     @media (min-width: 720px) { .galerie { grid-template-columns: repeat(4, 1fr); } }
-    .reponse { background: var(--gris-clair); border-left: 3px solid var(--vert); padding: 8px 12px; border-radius: 6px; }
   `,
 })
 export class FicheProPage {

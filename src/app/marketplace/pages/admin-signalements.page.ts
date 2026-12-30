@@ -62,7 +62,7 @@ const STATUTS: Record<Signalement['statut'], { texte: string; ton: string }> = {
             </dl>
             <h3>Contenu signalé</h3>
             @if (avisCible(); as a) {
-              <div class="encart pile-petite">
+              <div class="citation pile-petite">
                 <div class="rangee"><app-etoiles [note]="a.note" /><span class="petit">par {{ comptes.nom(a.clientCompteId) }} sur {{ comptes.nom(a.proCompteId) }}</span></div>
                 <p style="margin:0">« {{ a.commentaire ?? 'sans commentaire' }} »</p>
                 @if (a.retire) { <span class="pastille ton-gris">Avis retiré</span> }
@@ -92,8 +92,7 @@ const STATUTS: Record<Signalement['statut'], { texte: string; ton: string }> = {
     </div>
   `,
   styles: `.dispo { display: grid; gap: 16px; } @media (min-width: 1000px) { .dispo.avec-detail { grid-template-columns: 1fr 1fr; } }
-    .ligne { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-    .choisi { border-color: var(--vert); border-width: 2px; }`,
+    .ligne { display: flex; justify-content: space-between; gap: 8px; align-items: center; }`,
 })
 export class AdminSignalementsPage {
   private readonly moderation = inject(Moderation);

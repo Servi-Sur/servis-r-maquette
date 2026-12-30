@@ -27,15 +27,15 @@ import { VueDocument } from '../regles/vue-document';
         <div><p class="petit discret">Client</p><p class="gras">{{ v.client.nom }}</p><p>{{ v.client.telephone | telephone }}</p><p>{{ v.client.commune }}, Kinshasa</p></div>
       </div>
       <p><span class="gras">Objet :</span> {{ v.objet }}</p>
-      <div class="defile">
-        <table class="tableau">
-          <thead><tr><th>Désignation</th><th class="droite">Qté</th><th class="droite">Prix unitaire</th><th class="droite">Montant</th></tr></thead>
-          <tbody>
+      <div class="tableau-conteneur">
+        <table class="tableau" role="table">
+          <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Désignation</th><th role="columnheader" scope="col" class="droite">Qté</th><th role="columnheader" scope="col" class="droite">Prix unitaire</th><th role="columnheader" scope="col" class="droite">Montant</th></tr></thead>
+          <tbody role="rowgroup">
             @for (l of v.lignes; track $index) {
-              <tr><td>{{ l.libelle }}</td><td class="droite">{{ l.quantite }}</td><td class="droite nombre">{{ l.prixUnitaire | montant: v.devise }}</td><td class="droite nombre">{{ l.quantite * l.prixUnitaire | montant: v.devise }}</td></tr>
+              <tr role="row"><td role="cell" data-nom="Désignation">{{ l.libelle }}</td><td role="cell" data-nom="Quantité" class="droite">{{ l.quantite }}</td><td role="cell" data-nom="Prix unitaire" class="droite nombre">{{ l.prixUnitaire | montant: v.devise }}</td><td role="cell" data-nom="Montant" class="droite nombre">{{ l.quantite * l.prixUnitaire | montant: v.devise }}</td></tr>
             }
           </tbody>
-          <tfoot><tr><th colspan="3" class="droite">Total ({{ v.devise === 'USD' ? 'dollars US' : 'francs congolais' }})</th><th class="droite nombre">{{ v.total | montant: v.devise }}</th></tr></tfoot>
+          <tfoot role="rowgroup"><tr role="row"><th role="cell" colspan="3" class="droite">Total ({{ v.devise === 'USD' ? 'dollars US' : 'francs congolais' }})</th><th role="cell" class="droite nombre">{{ v.total | montant: v.devise }}</th></tr></tfoot>
         </table>
       </div>
       <p class="petit">{{ v.mention }}</p>
@@ -48,8 +48,7 @@ import { VueDocument } from '../regles/vue-document';
     .doc-tete h1 { margin: 0; color: var(--vert); }
     .droite { text-align: right; }
     .logo { height: 36px; width: auto; }
-    .parties { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }
-    .defile { overflow-x: auto; }`,
+    .parties { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 16px; }`,
 })
 export class DocumentImprimable {
   readonly vue = input.required<VueDocument>();

@@ -68,8 +68,8 @@ interface Ligne {
   styles: `
     .fil { display: flex; flex-direction: column; gap: 8px; }
     .bulle { align-self: flex-start; max-width: min(85%, 520px); background: #fff; border: 1px solid var(--bordure); border-radius: 12px 12px 12px 2px; padding: 8px 10px; }
-    .bulle.mienne { align-self: flex-end; background: var(--vert-clair); border-color: #cfe3d8; border-radius: 12px 12px 2px 12px; }
-    .bulle.attente { opacity: .8; border-style: dashed; }
+    .bulle.mienne { align-self: flex-end; background: var(--vert-clair); border-color: var(--vert-moyen); border-radius: 12px 12px 2px 12px; }
+    .bulle.attente { border-style: dashed; }
     .texte { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     .auteur { margin: 0 0 2px; }
     .meta { margin: 4px 0 0; font-size: .75rem; color: var(--gris); display: flex; gap: 4px; align-items: center; justify-content: flex-end; }
@@ -77,8 +77,8 @@ interface Ligne {
     .photos.une { grid-template-columns: minmax(0, 240px); }
     .etape { align-self: center; text-align: center; display: grid; gap: 2px; max-width: 92%; }
     .etape a, .etape > span:first-child { display: inline-flex; gap: 6px; align-items: center; justify-content: center; min-height: 44px; padding: 6px 14px;
-      border-radius: 999px; background: var(--ocre-clair); border: 1px solid #efd2a8; color: var(--texte); font-weight: 600; font-size: .875rem; text-decoration: none; }
-    .etape a:hover { border-color: var(--ocre); }
+      border-radius: 999px; background: var(--ocre-clair); color: var(--texte); font-weight: 500; font-size: .875rem; text-decoration: none; transition: background-color .15s; }
+    @media (hover: hover) { .etape a:hover { background: #f7e2c0; } }
     .vide-fil { text-align: center; padding: 24px 12px; color: var(--gris); }
     .vide-fil p { margin: 4px 0; }
   `,

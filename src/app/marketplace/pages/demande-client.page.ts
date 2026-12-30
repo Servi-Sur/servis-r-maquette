@@ -131,10 +131,10 @@ import { idConversation } from '../regles/messagerie';
   `,
   styles: `.photos-dem { display: flex; gap: 8px; flex-wrap: wrap; } .photos-dem li { width: 120px; }
     .notes { display: flex; gap: 4px; flex-wrap: wrap; }
-    .note { display: inline-flex; flex-direction: column; align-items: center; min-width: 48px; min-height: 56px; padding: 4px; border-radius: 8px; cursor: pointer; border: 1px solid var(--bordure-champ); }
+    .note { display: inline-flex; flex-direction: column; align-items: center; min-width: 48px; min-height: 56px; padding: 4px; border-radius: var(--rayon); cursor: pointer; border: 1px solid var(--bordure-champ); }
     .note app-icone { color: var(--ocre); }
-    .note.choisie { border-color: var(--ocre); background: var(--ocre-clair); }
-    .note:focus-within { outline: 3px solid var(--ocre); }`,
+    .note.choisie { border-color: var(--vert); background: var(--vert-clair); font-weight: 600; }
+    .note:focus-within { outline: 2px solid var(--vert); outline-offset: 2px; }`,
 })
 export class DemandeClientPage {
   private readonly prestations = inject(Prestations);

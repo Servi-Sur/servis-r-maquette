@@ -24,7 +24,7 @@ import { StatutDevisComponent, StatutRdvComponent } from '../ui/statuts.componen
             <p class="fil"><a routerLink="/espace-pro/clients">Fichier clients</a></p>
             @if (creeeAutomatiquement()) {
               <div class="encart surligne" role="status" data-test="fiche-auto">
-                <p class="gras" style="margin:0"><app-icone nom="check" [taille]="18" /> Fiche {{ integration()!.issue === 'creee' ? 'créée' : 'complétée' }} automatiquement depuis la demande acceptée</p>
+                <p class="gras" style="margin:0">Fiche {{ integration()!.issue === 'creee' ? 'créée' : 'complétée' }} automatiquement depuis la demande acceptée</p>
                 <p class="petit" style="margin:0">Aucune ressaisie : nom, téléphone, commune et rendez-vous viennent de la marketplace, par l'événement « Demande acceptée ».</p>
               </div>
             }
