@@ -1,45 +1,43 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter } from 'rxjs';
-import { Communication } from '../socle/communication.service';
-import { Messagerie } from '../marketplace/services/messagerie.service';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { Comptes } from '../socle/comptes.service';
+import { Compteur } from '../socle/ui/compteur.component';
+import { Deroulant } from '../socle/ui/deroulant.directive';
 import { Icone } from '../socle/ui/icone.component';
+import { BarreBas } from './barre-bas.component';
+import { LiensMenu } from './liens-menu.component';
+import { Menus } from './menus.service';
 
 /** Mise en page de la marketplace (visiteur et client), mobile d'abord. */
 @Component({
   selector: 'app-layout-public',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, Icone],
+  imports: [RouterOutlet, RouterLink, BarreBas, Compteur, Deroulant, Icone, LiensMenu],
   template: `
     <a class="lien-evitement" href="#contenu" (click)="allerAuContenu($event)">Aller au contenu</a>
     <header class="entete">
-      <div class="conteneur barre">
-        <a routerLink="/" class="marque" aria-label="Servisûr, accueil"><img src="images/logo.svg" alt="Servisûr" width="128" height="38" /></a>
-        <button type="button" class="btn btn-lien menu-mobile" (click)="ouvert.set(!ouvert())" [attr.aria-expanded]="ouvert()" aria-controls="nav-principale">
-          <app-icone [nom]="ouvert() ? 'fermer' : 'menu'" /><span>Menu</span>
-          @if (nonLues() + messagesNonLus() > 0) { <span class="compteur" aria-label="messages et notifications non lus">{{ nonLues() + messagesNonLus() }}</span> }
-        </button>
-        <nav id="nav-principale" class="nav" [class.ouverte]="ouvert()" aria-label="Navigation principale">
-          <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }"><app-icone nom="recherche" />Rechercher</a>
-          @switch (role()) {
-            @case ('client') {
-              <a routerLink="/messages" routerLinkActive="actif" data-test="menu-messages"><app-icone nom="message" />Messages
-                @if (messagesNonLus() > 0) { <span class="compteur" data-test="compteur-messages">{{ messagesNonLus() }}<span class="visuellement-cache"> non lus</span></span> }</a>
-              <a routerLink="/mes-demandes" routerLinkActive="actif"><app-icone nom="liste" />Mes demandes</a>
-              <a routerLink="/mes-documents" routerLinkActive="actif"><app-icone nom="document" />Devis et factures</a>
-              <a routerLink="/notifications" routerLinkActive="actif"><app-icone nom="cloche" />Notifications
-                @if (nonLues() > 0) { <span class="compteur">{{ nonLues() }}<span class="visuellement-cache"> non lues</span></span> }</a>
-              <a routerLink="/compte/mes-donnees" routerLinkActive="actif"><app-icone nom="utilisateur" />Mes données</a>
-              <button type="button" class="lien-nav" (click)="deconnecter()"><app-icone nom="deconnexion" />Se déconnecter</button>
-            }
-            @case ('pro') { <a routerLink="/espace-pro"><app-icone nom="maison" />Mon espace pro</a> }
-            @case ('admin') { <a routerLink="/admin"><app-icone nom="bouclier" />Administration</a> }
-            @default {
-              <a routerLink="/compte/connexion" routerLinkActive="actif"><app-icone nom="utilisateur" />Se connecter</a>
-              <a routerLink="/compte/inscription" routerLinkActive="actif" class="inscription">Créer un compte</a>
-            }
+      <div class="conteneur barre" appDeroulant #menu="deroulant">
+        <a routerLink="/" class="marque" aria-label="Servisûr, accueil"><img src="images/logo.svg" alt="Servisûr" width="120" height="36" /></a>
+        @if (!menus.bas()) {
+          <button type="button" class="btn btn-lien menu-mobile" (click)="menu.basculer()" [attr.aria-expanded]="menu.ouvert()" aria-controls="nav-principale">
+            <app-icone [nom]="menu.ouvert() ? 'fermer' : 'menu'" /><span>Menu</span>
+          </button>
+        }
+        <nav id="nav-principale" class="nav" [class.ouverte]="menu.ouvert()" aria-label="Navigation principale">
+          @for (l of menus.haut(); track l.lien) {
+            <a class="lien" [routerLink]="l.lien" [class.actif]="menus.actif(l)" [attr.aria-current]="menus.actif(l) ? 'page' : null">
+              <span>{{ l.libelle }}</span><app-compteur [n]="l.compteur ?? 0" [suffixe]="l.suffixe ?? 'en attente'" />
+            </a>
           }
+          @if (menus.compte(); as g) {
+            <div class="compte" appDeroulant #d="deroulant">
+              <button type="button" class="lien" [class.actif]="d.ouvert() || dansCompte()" (click)="d.basculer()" [attr.aria-expanded]="d.ouvert()" aria-controls="menu-compte" data-test="bouton-compte">
+                <span>Compte</span><app-compteur [n]="menus.nonLues()" suffixe="notifications non lues" /><app-icone [nom]="d.ouvert() ? 'haut' : 'bas'" [taille]="16" />
+              </button>
+              @if (d.ouvert()) { <div id="menu-compte" class="panneau" data-test="menu-compte"><app-liens-menu [groupes]="[g]" /></div> }
+            </div>
+          }
+          @if (!comptes.courant()) { <a routerLink="/compte/inscription" class="btn btn-primaire inscription">Créer un compte</a> }
         </nav>
       </div>
       @if (comptes.courant(); as c) {
@@ -52,50 +50,39 @@ import { Icone } from '../socle/ui/icone.component';
     <footer class="pied conteneur petit discret">
       <p>Servisûr, projet annuel ESGI, Mastère 2 Architecture des logiciels. Maquette avec des données fictives.</p>
     </footer>
+    <app-barre-bas />
   `,
   styles: `
     .entete { border-bottom: 1px solid var(--bordure); background: #fff; }
-    .barre { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 8px; padding-bottom: 8px; flex-wrap: wrap; }
-    .marque img { display: block; height: 38px; width: auto; }
-    .menu-mobile { display: inline-flex; }
-    .nav { display: none; width: 100%; flex-direction: column; gap: 2px; padding-bottom: 8px; }
+    .barre { display: flex; align-items: center; justify-content: space-between; gap: 0 16px; min-height: 56px; padding-top: 0; padding-bottom: 0; flex-wrap: wrap; }
+    .marque { display: inline-flex; align-items: center; min-height: 44px; }
+    .marque img { display: block; height: 36px; width: auto; }
+    .nav { display: none; width: 100%; flex-direction: column; gap: 2px; padding-bottom: 12px; }
     .nav.ouverte { display: flex; }
-    .nav a, .lien-nav { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 8px; color: var(--texte);
-      text-decoration: none; font-weight: 600; background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
-    .nav a:hover, .lien-nav:hover { background: var(--vert-clair); }
-    .nav a.actif { color: var(--vert); background: var(--vert-clair); }
-    .inscription { border: 1px solid var(--vert) !important; color: var(--vert) !important; }
-    .compteur { background: var(--ocre); color: #1b2420; border-radius: 999px; font-size: .75rem; padding: 0 7px; font-weight: 600; }
-    .alerte-consentement { background: var(--ocre-clair); padding: 8px 16px; margin: 0 auto; }
+    .lien { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border: 0; border-radius: var(--rayon); background: none; color: var(--texte);
+      font: inherit; font-size: .875rem; font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color .15s, color .15s; }
+    @media (hover: hover) { .lien:hover { background: var(--gris-clair); } }
+    .lien:active { background: #e3e8e5; }
+    .lien.actif { background: var(--vert-clair); color: var(--vert); font-weight: 600; }
+    .compte { position: relative; }
+    .panneau { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 240px; padding: 6px; border: 1px solid var(--bordure); border-radius: var(--rayon-bloc);
+      background: #fff; box-shadow: 0 8px 24px rgba(22, 33, 28, .12); }
+    .alerte-consentement { background: var(--ocre-clair); padding-top: 8px; padding-bottom: 8px; }
     @media (min-width: 900px) {
+      .barre { min-height: 64px; flex-wrap: nowrap; }
       .menu-mobile { display: none; }
-      .nav { display: flex; flex-direction: row; width: auto; padding: 0; flex-wrap: wrap; }
+      .nav { display: flex; flex-direction: row; align-items: center; gap: 4px; width: auto; flex: 1; padding: 0; }
+      .compte, .inscription { margin-left: auto; }
     }
+    @media (min-width: 1024px) and (pointer: fine) { .lien { min-height: 40px; } }
     .pied { border-top: 1px solid var(--bordure); margin-top: 32px; }
     main:focus { outline: none; }
   `,
 })
 export class LayoutPublic {
   protected readonly comptes = inject(Comptes);
-  private readonly com = inject(Communication);
-  private readonly router = inject(Router);
-  private readonly messagerie = inject(Messagerie);
-  protected readonly ouvert = signal(false);
-  protected readonly messagesNonLus = computed(() => this.messagerie.totalNonLus(this.comptes.courant()?.id));
-  protected readonly role = this.comptes.role;
-  protected readonly nonLues = computed(() => {
-    const id = this.comptes.courant()?.id;
-    return id ? this.com.notificationsDe(id)().filter((n) => !n.lue).length : 0;
-  });
-
-  constructor() {
-    this.router.events.pipe(filter((e) => e instanceof NavigationEnd)).subscribe(() => this.ouvert.set(false));
-  }
-
-  protected deconnecter(): void {
-    this.comptes.connecter(null);
-    this.router.navigateByUrl('/');
-  }
+  protected readonly menus = inject(Menus);
+  protected readonly dansCompte = computed(() => !!this.menus.compte()?.liens.some((l) => this.menus.actif(l)));
 
   protected allerAuContenu(e: Event): void {
     e.preventDefault();
