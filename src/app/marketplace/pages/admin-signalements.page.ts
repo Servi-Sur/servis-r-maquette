@@ -91,7 +91,7 @@ const STATUTS: Record<Signalement['statut'], { texte: string; ton: string }> = {
       </div>
     </div>
   `,
-  styles: `.dispo { display: grid; gap: 16px; } @media (min-width: 1000px) { .dispo.avec-detail { grid-template-columns: 1fr 1fr; } }
+  styles: `.dispo { display: grid; gap: 16px; align-items: start; } @media (min-width: 1000px) { .dispo.avec-detail { grid-template-columns: 1fr 1fr; } }
     .ligne { display: flex; justify-content: space-between; gap: 8px; align-items: center; }`,
 })
 export class AdminSignalementsPage {

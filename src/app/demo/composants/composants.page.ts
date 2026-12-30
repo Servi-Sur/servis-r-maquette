@@ -95,7 +95,7 @@ import { BarreDuBas, GroupeLiens } from '../../shell/menus.service';
           <label class="case"><input type="checkbox" /> Disponible le samedi</label>
           <label class="case"><input type="radio" name="devise" checked /> Franc congolais</label>
           <label class="case"><input type="radio" name="devise" /> Dollar</label>
-          <div class="rangee" role="group" aria-label="Affichage">
+          <div class="rangee bascule" role="group" aria-label="Affichage">
             <button type="button" class="btn" [attr.aria-pressed]="!plan()" (click)="plan.set(false)"><app-icone nom="liste" />Liste</button>
             <button type="button" class="btn" [attr.aria-pressed]="plan()" (click)="plan.set(true)"><app-icone nom="carte" />Plan</button>
           </div>
@@ -201,6 +201,7 @@ import { BarreDuBas, GroupeLiens } from '../../shell/menus.service';
     .etats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 8px; }
     .etats li { display: grid; gap: 4px; justify-items: start; }
     @media (min-width: 900px) { .boutons { grid-template-columns: 100px minmax(0, 1fr); align-items: center; } .etats { grid-template-columns: repeat(6, 1fr); } .etats ~ .etats .aide { display: none; } }
+    .bascule { margin-top: 8px; }
     .essai { margin-top: 20px; }
     .sombre { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin-top: 16px; padding: 16px; border-radius: var(--rayon-bloc); background: var(--vert); color: #fff; }
     .menus { display: grid; gap: 24px 40px; }

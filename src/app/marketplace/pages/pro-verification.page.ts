@@ -69,7 +69,7 @@ const STATUTS = {
             <ul class="liste-nue liste-lignes">
               @for (j of v.profil.dossier.justificatifs; track j.id) {
                 <li class="rangee-espacee">
-                  <span><app-icone nom="piece" [taille]="16" /> <span class="gras">{{ j.nom }}</span> <span class="petit discret">· {{ libelleNature(j.nature) }} · {{ j.deposeLe | dateFr: 'court' }}</span></span>
+                  <span><app-icone nom="piece" [taille]="16" /> <span class="gras" style="margin:0 4px">{{ j.nom }}</span><span class="petit discret">· {{ libelleNature(j.nature) }} · {{ j.deposeLe | dateFr: 'court' }}</span></span>
                   @if (modifiable()) {
                     <button type="button" class="btn btn-lien petit" (click)="profils.retirerJustificatif(v.compte.id, j.id)">Retirer</button>
                   }

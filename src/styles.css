@@ -688,7 +688,14 @@ summary {
 }
 @media (max-width: 1023px), (pointer: coarse) {
   summary {
-    padding-block: 10px;
+    padding-block: 12px;
+  }
+  /* La zone touchable du titre remplace la marge de la carte, elle ne s'y ajoute pas. */
+  .carte > summary {
+    margin-top: -12px;
+  }
+  .carte:not([open]) > summary {
+    margin-bottom: -12px;
   }
 }
 /* Dans un lien, les lignes d'un résumé sont des « span » : sans cela, elles se suivraient sans espace. */
@@ -696,6 +703,9 @@ span.pile-petite {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+span.pile-petite > * + * {
+  margin-top: 3px;
 }
 .liste-nue {
   list-style: none;
@@ -722,11 +732,20 @@ dl.details {
   gap: 6px 16px;
   margin: 0;
 }
+dl.details + * {
+  margin-top: 12px;
+}
 dl.details dt {
   color: var(--gris);
 }
 dl.details dd {
   margin: 0;
+}
+
+/* Pages communes à la marketplace et à l'espace : dans l'espace, la mise en page donne déjà les marges et l'alignement. */
+app-layout-espace .principal .conteneur {
+  margin: 0;
+  padding: 0;
 }
 
 /* Pastilles de statut : toujours un texte et un pictogramme, jamais la couleur seule. */
@@ -934,8 +953,8 @@ table.tableau {
   app-visite,
   app-retours,
   app-barre-bas,
-  .entete,
-  .haut,
+  app-layout-public > .entete,
+  app-layout-espace .haut,
   nav,
   aside {
     display: none !important;

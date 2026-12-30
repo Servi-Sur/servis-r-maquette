@@ -222,6 +222,17 @@ test('au clavier, l\'élément sélectionné n\'est jamais caché par une barre 
   expect(vus).toBeGreaterThan(5);
 });
 
+test("à l'impression, le devis garde son en-tête et perd les menus", async ({ page }) => {
+  await page.setViewportSize(ORDINATEUR);
+  await ouvrirPropre(page);
+  await role(page, 'Professionnel A');
+  await page.goto('./#/espace-pro/documents/devis/devis-a12/apercu');
+  await expect(page.locator('.doc-tete').first()).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.doc-tete').first()).toBeVisible();
+  await expect(page.locator('app-layout-espace aside')).toBeHidden();
+});
+
 test("à l'impression, la facture garde son en-tête et perd les menus", async ({ page }) => {
   await page.setViewportSize(ORDINATEUR);
   await ouvrirPropre(page);

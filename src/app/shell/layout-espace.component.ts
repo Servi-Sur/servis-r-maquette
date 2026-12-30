@@ -80,7 +80,7 @@ import { Menus } from './menus.service';
       .compte { display: block; }
       .sans-souris { display: none; }
       .rubriques { flex: 1; min-height: 0; margin: 0 -4px; padding: 2px 4px; overflow-y: auto; }
-      .grand-ecran { display: inline-flex; flex: none; margin-bottom: 10px; padding: 0 10px; }
+      .grand-ecran { display: inline-flex; flex: none; margin-bottom: 10px; padding: 0 0 0 10px; column-gap: 6px; }
       .principal { padding: 24px 32px; }
     }
   `,

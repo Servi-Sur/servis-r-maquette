@@ -108,6 +108,7 @@ src/app/
 ## Apparence
 
 - Orientation « A. Proche » : fond blanc, formes douces, action verte. Les couleurs, les rayons et les tailles sont des variables de `src/styles.css`, qui contient aussi les boutons, champs, tableaux et messages communs.
+- Les boutons et les champs sont plus petits à la souris qu'au doigt : `--h-commande`, `--h-champ`, `--h-lien` et `--texte-champ`. Au doigt, un bouton se touche sur 44 px au moins.
 - Sur téléphone, le client et le professionnel ont une barre du bas ; « Plus » ouvre tous leurs autres liens. Les liens de chaque rôle sont écrits une seule fois, dans `src/app/shell/menus.service.ts`.
 - Sous 720 px, chaque ligne d'un tableau devient une carte : `data-nom` donne le nom de chaque donnée.
 

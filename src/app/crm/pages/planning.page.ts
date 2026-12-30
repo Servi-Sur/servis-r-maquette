@@ -99,8 +99,8 @@ import { StatutRdvComponent } from '../ui/statuts.component';
         <div class="pile-petite">
           <div class="rangee"><span class="gras">{{ r.date | dateFr: 'heure' }}</span><a [routerLink]="['/espace-pro/clients', r.ficheId]">{{ crm.nomFiche(r.ficheId) }}</a><app-statut-rdv [statut]="r.statut" />
             @if (r.rappelEnvoye && r.statut === 'prevu') { <span class="pastille ton-gris"><app-icone nom="cloche" [taille]="14" />Rappel envoyé</span> }</div>
-          <span>{{ r.objet }}</span>
-          <span class="petit discret">{{ r.lieu }}{{ r.demandeId ? ' · depuis une demande marketplace' : '' }}</span>
+          <div>{{ r.objet }}</div>
+          <div class="petit discret">{{ r.lieu }}{{ r.demandeId ? ' · depuis une demande marketplace' : '' }}</div>
         </div>
         @if (r.statut === 'prevu') {
           <div class="rangee">
@@ -114,6 +114,7 @@ import { StatutRdvComponent } from '../ui/statuts.component';
   styles: `.rdv { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; }
     .semaine { display: grid; gap: 8px; grid-template-columns: 1fr; }
     @media (min-width: 1000px) { .semaine { grid-template-columns: repeat(7, 1fr); } }
+    .rdv .pile-petite > * + * { margin-top: 3px; }
     .jour { border: 1px solid var(--bordure); border-radius: var(--rayon-bloc); padding: 10px; min-height: 80px; }
     .jour h3 { font-size: .875rem; text-transform: capitalize; }
     .aujourdhui { border-color: var(--vert); box-shadow: inset 0 0 0 1px var(--vert); background: var(--vert-clair); }
