@@ -231,6 +231,9 @@ test("à l'impression, le devis garde son en-tête et perd les menus", async ({ 
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.doc-tete').first()).toBeVisible();
   await expect(page.locator('app-layout-espace aside')).toBeHidden();
+  // Le document garde sa largeur : il ne tombe pas dans la colonne du menu masqué, et aucune colonne n'est coupée.
+  expect((await page.locator('.doc-tete').first().boundingBox())!.width).toBeGreaterThan(600);
+  expect(await page.locator('main .tableau-conteneur').first().evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
 });
 
 test("à l'impression, la facture garde son en-tête et perd les menus", async ({ page }) => {
@@ -245,6 +248,9 @@ test("à l'impression, la facture garde son en-tête et perd les menus", async (
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('.doc-tete').first()).toBeVisible();
   await expect(page.locator('app-layout-espace aside')).toBeHidden();
+  // Le document garde sa largeur : il ne tombe pas dans la colonne du menu masqué, et aucune colonne n'est coupée.
+  expect((await page.locator('.doc-tete').first().boundingBox())!.width).toBeGreaterThan(600);
+  expect(await page.locator('main .tableau-conteneur').first().evaluate((e) => e.scrollWidth - e.clientWidth)).toBeLessThanOrEqual(1);
 });
 
 test('un bouton en cours refuse un second envoi', async ({ page }) => {

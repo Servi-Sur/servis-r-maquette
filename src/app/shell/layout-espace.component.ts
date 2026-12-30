@@ -83,6 +83,8 @@ import { Menus } from './menus.service';
       .grand-ecran { display: inline-flex; flex: none; margin-bottom: 10px; padding: 0 0 0 10px; column-gap: 6px; }
       .principal { padding: 24px 32px; }
     }
+    /* Sans le menu, la page imprimée tomberait dans la colonne étroite de la grille. */
+    @media print { .espace { display: block; } .principal { max-width: none; padding: 0; } }
   `,
 })
 export class LayoutEspace {
