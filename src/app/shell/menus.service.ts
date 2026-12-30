@@ -30,6 +30,11 @@ export interface GroupeLiens {
   deconnexion?: boolean;
 }
 
+export interface BarreDuBas {
+  liens: Lien[];
+  plus: GroupeLiens[];
+}
+
 /** Liens de chaque rôle, écrits une seule fois pour la barre du haut, le menu latéral et la barre du bas. */
 @Injectable({ providedIn: 'root' })
 export class Menus {
@@ -124,7 +129,7 @@ export class Menus {
   readonly lateral = computed<GroupeLiens[]>(() => (this.comptes.role() === 'admin' ? this.admin() : this.pro()));
 
   /** Barre du bas : les rubriques principales, et tous les autres liens du rôle dans « Plus ». */
-  readonly bas = computed<{ liens: Lien[]; plus: GroupeLiens[] } | null>(() => {
+  readonly bas = computed<BarreDuBas | null>(() => {
     const role = this.comptes.role();
     if (role === 'client') {
       const [rechercher, messages, demandes, ...autres] = this.client();

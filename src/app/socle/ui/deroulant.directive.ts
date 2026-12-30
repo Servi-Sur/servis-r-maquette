@@ -12,6 +12,7 @@ import { filter } from 'rxjs';
   selector: '[appDeroulant]',
   exportAs: 'deroulant',
   host: {
+    '(click)': 'clicLien($event)',
     '(document:click)': 'clicAilleurs($event)',
     '(document:keydown.escape)': 'echap()',
     '(focusout)': 'sortie($event)',
@@ -33,6 +34,11 @@ export class Deroulant {
 
   fermer(): void {
     this.ouvert.set(false);
+  }
+
+  /** Un lien vers la page déjà affichée ne déclenche pas de navigation : on ferme quand même. */
+  protected clicLien(e: Event): void {
+    if ((e.target as Element).closest('a')) this.fermer();
   }
 
   protected clicAilleurs(e: Event): void {

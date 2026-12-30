@@ -35,6 +35,7 @@ export const routes: Routes = [
       ROUTE_DOCUMENT_PUBLIC,
       { path: 'apercu-mobile', title: 'Aperçu de la version mobile', loadComponent: () => import('./demo/apercu-mobile/apercu-mobile.page').then((m) => m.ApercuMobilePage) },
       { path: 'couverture', title: 'Couverture fonctionnelle', loadComponent: () => import('./demo/couverture/couverture.page').then((m) => m.CouverturePage) },
+      { path: 'composants', title: 'Composants', loadComponent: () => import('./demo/composants/composants.page').then((m) => m.ComposantsPage) },
       { path: 'acces-refuse', title: 'Accès refusé', component: PageAccesRefuse },
       { path: '**', title: 'Page introuvable', component: PageIntrouvable },
     ],

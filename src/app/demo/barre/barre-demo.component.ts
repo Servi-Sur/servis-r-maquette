@@ -67,6 +67,7 @@ import { PanneauDemo } from './panneau-demo.component';
           <div class="groupe">
             <button type="button" class="bd fort" (click)="visite.demarrer()" [disabled]="visite.active()" data-test="demarrer-visite"><app-icone nom="play" [taille]="16" />Visite guidée</button>
             <a class="bd" routerLink="/couverture"><app-icone nom="liste" [taille]="16" />Couverture</a>
+            <a class="bd" routerLink="/composants"><app-icone nom="crayon" [taille]="16" />Composants</a>
             <a class="bd" routerLink="/apercu-mobile"><app-icone nom="telephone" [taille]="16" />Aperçu mobile</a>
             <button type="button" class="bd" (click)="reinitialiser()"><app-icone nom="remonter" [taille]="16" />Réinitialiser</button>
           </div>
@@ -93,8 +94,8 @@ import { PanneauDemo } from './panneau-demo.component';
     .bd[aria-pressed='true'] .pastille-bd { background: #d9dddb; }
     .horloge { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
     .groupe { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    .replier { margin-left: auto; }
-    .role-select select { min-height: 44px; background: #2f3539; color: #fff; border: 1px solid #5b6468; border-radius: 6px; padding: 4px 8px; font: inherit; }
+    .replier { margin-left: auto; min-width: 44px; }
+    .role-select select { min-height: 44px; background: #2f3539; color: #fff; border: 1px solid #78828a; border-radius: 6px; padding: 4px 8px; font: inherit; }
     .roles { display: none; gap: 4px; }
     .outils { display: none; border-top: 1px solid #3c4449; }
     .outils.ouverts { display: flex; }

@@ -70,6 +70,7 @@ La barre sombre en haut de l'écran appartient à la démo, pas à l'application
 - consulter la boîte d'envoi simulée et le journal des événements. La boîte d'envoi joue le rôle de MessagePit : elle contient les SMS de code (OTP) et les messages WhatsApp ;
 - lancer la visite guidée (11 étapes, moins de 6 minutes) : recherche, discussion avec photo, demande, acceptation et CRM, relance WhatsApp, devis modifié puis accepté en version 2, avis, accès refusé, coupure réseau, modération ;
 - ouvrir la page **Couverture**, qui liste FP1–14, R1–R21 et FA1–17 avec leur statut et des liens directs ;
+- ouvrir la page **Composants** (`#/composants`), qui montre les boutons, champs, tableaux et messages de l'application dans tous leurs états ;
 - ouvrir l'**Aperçu mobile** : la maquette dans un téléphone simulé, avec l'installation de la PWA simulée ;
 - réinitialiser la démo.
 
@@ -103,6 +104,12 @@ src/app/
 - Bloquer et signaler. L'administrateur n'a aucune liste des conversations ; il lit une conversation seulement depuis un signalement (`/admin/conversations/…` refusé sinon).
 - Devis : « Demander une modification » exige un commentaire ; le professionnel crée la version 2 (même numéro) ; l'ancienne reste consultable et ne peut plus être acceptée. Pour un client hors plateforme, le professionnel enregistre la réponse, y compris une demande de modification.
 - Deux onglets ouverts se synchronisent par l'événement `storage` du navigateur.
+
+## Apparence
+
+- Orientation « A. Proche » : fond blanc, formes douces, action verte. Les couleurs, les rayons et les tailles sont des variables de `src/styles.css`, qui contient aussi les boutons, champs, tableaux et messages communs.
+- Sur téléphone, le client et le professionnel ont une barre du bas ; « Plus » ouvre tous leurs autres liens. Les liens de chaque rôle sont écrits une seule fois, dans `src/app/shell/menus.service.ts`.
+- Sous 720 px, chaque ligne d'un tableau devient une carte : `data-nom` donne le nom de chaque donnée.
 
 ## Bibliothèques
 
