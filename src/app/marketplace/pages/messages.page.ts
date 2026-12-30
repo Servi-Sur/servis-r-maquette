@@ -44,7 +44,7 @@ import { PreferenceRelance } from '../ui/preference-relance.component';
         </ul>
       }
       <section class="carte pile-petite" aria-labelledby="t-pref">
-        <h2 id="t-pref" style="font-size:1.05rem;margin:0">Relance sur WhatsApp</h2>
+        <h2 id="t-pref" style="font-size:1rem;margin:0">Relance sur WhatsApp</h2>
         <p class="petit" style="margin:0">Après l'acceptation d'une demande, chacun peut relancer l'autre sur WhatsApp. Avant, seulement si la personne relancée l'a autorisé ici.</p>
         <app-preference-relance />
       </section>
@@ -55,8 +55,8 @@ import { PreferenceRelance } from '../ui/preference-relance.component';
     .conv { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
     .corps { display: grid; gap: 2px; min-width: 0; }
     .apercu { color: var(--gris); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .non-lue .apercu { color: var(--texte); font-weight: 700; }
-    .compteur { background: var(--ocre); color: #1b2420; border-radius: 999px; font-size: .8rem; font-weight: 700; padding: 2px 8px; }
+    .non-lue .apercu { color: var(--texte); font-weight: 600; }
+    .compteur { background: var(--ocre); color: #1b2420; border-radius: 999px; font-size: .75rem; font-weight: 600; padding: 2px 8px; }
     .vide-liste { text-align: center; display: grid; gap: 6px; justify-items: center; }
     .vide-liste p { margin: 0; }
   `,

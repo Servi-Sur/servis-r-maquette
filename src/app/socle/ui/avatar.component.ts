@@ -9,7 +9,7 @@ const FONDS = ['#1d5b47', '#2f6f8f', '#7a4b8a', '#8a4f08', '#3f5a2a', '#5a4632',
   template: `<span class="avatar" [style.background]="fond()" [style.width.px]="taille()" [style.height.px]="taille()"
     [style.font-size.px]="taille() * 0.4" aria-hidden="true">{{ initiales() }}</span>`,
   styles: `.avatar { display: inline-flex; align-items: center; justify-content: center; border-radius: 50%;
-    color: #fff; font-weight: 700; flex: none; letter-spacing: .02em; }`,
+    color: #fff; font-weight: 600; flex: none; letter-spacing: .02em; }`,
 })
 export class Avatar {
   readonly nom = input.required<string>();

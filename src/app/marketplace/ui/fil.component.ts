@@ -77,7 +77,7 @@ interface Ligne {
     .photos.une { grid-template-columns: minmax(0, 240px); }
     .etape { align-self: center; text-align: center; display: grid; gap: 2px; max-width: 92%; }
     .etape a, .etape > span:first-child { display: inline-flex; gap: 6px; align-items: center; justify-content: center; min-height: 44px; padding: 6px 14px;
-      border-radius: 999px; background: var(--ocre-clair); border: 1px solid #efd2a8; color: var(--texte); font-weight: 700; font-size: .9rem; text-decoration: none; }
+      border-radius: 999px; background: var(--ocre-clair); border: 1px solid #efd2a8; color: var(--texte); font-weight: 600; font-size: .875rem; text-decoration: none; }
     .etape a:hover { border-color: var(--ocre); }
     .vide-fil { text-align: center; padding: 24px 12px; color: var(--gris); }
     .vide-fil p { margin: 4px 0; }

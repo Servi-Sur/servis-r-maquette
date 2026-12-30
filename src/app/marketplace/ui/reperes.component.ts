@@ -34,8 +34,8 @@ export class BadgeVerification {
       <span aria-hidden="true">·</span>
       <span>{{ r().nbConfirmees }} prestation{{ r().nbConfirmees > 1 ? 's' : '' }} confirmée{{ r().nbConfirmees > 1 ? 's' : '' }}</span>
     </span>`,
-  styles: `.rep { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: .95rem; }
-    .note { display: inline-flex; align-items: center; gap: 3px; color: var(--ocre-texte); }`,
+  styles: `.rep { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; font-size: .875rem; }
+    .note { display: inline-flex; align-items: center; gap: 3px; } .note app-icone { color: var(--ocre); }`,
 })
 export class ReputationComponent {
   readonly r = input.required<Reputation>();
@@ -71,7 +71,7 @@ export class StatutPrestationComponent {
   template: `<span class="etoiles" role="img" [attr.aria-label]="note() + ' sur 5'">
     @for (i of [1, 2, 3, 4, 5]; track i) { <app-icone nom="etoile" [taille]="16" [plein]="i <= note()" /> }
   </span>`,
-  styles: `.etoiles { display: inline-flex; color: var(--ocre-texte); }`,
+  styles: `.etoiles { display: inline-flex; color: var(--ocre); }`,
 })
 export class Etoiles {
   readonly note = input.required<number>();

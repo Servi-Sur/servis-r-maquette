@@ -32,7 +32,7 @@ const STATUTS: Record<string, { texte: string; ton: string }> = {
           @for (d of liste(); track d.id) {
             <li class="carte pile-petite" [class.cible]="d.id === devisParam()" [attr.id]="'doc-' + d.id" [attr.data-test]="'document-' + d.id">
               <div class="rangee-espacee">
-                <h2 style="margin:0;font-size:1.05rem">{{ d.type === 'devis' ? 'Devis' : 'Facture' }} {{ d.numero }}@if ((d.version ?? 1) > 1) { <span class="discret">, version {{ d.version }}</span> }</h2>
+                <h2 style="margin:0;font-size:1rem">{{ d.type === 'devis' ? 'Devis' : 'Facture' }} {{ d.numero }}@if ((d.version ?? 1) > 1) { <span class="discret">, version {{ d.version }}</span> }</h2>
                 @if (docs.remplacant(d.id)) {
                   <span class="pastille ton-gris">Ancienne version</span>
                 } @else {

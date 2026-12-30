@@ -72,7 +72,7 @@ import { Metier, METIERS } from '../modeles';
   `,
   styles: `
     .bandeau { background: var(--vert-clair); border-bottom: 1px solid var(--bordure); }
-    .bandeau h1 { font-size: 1.6rem; margin-top: 8px; }
+    .bandeau h1 { margin-top: 8px; }
     .recherche { display: grid; gap: 12px; margin-top: 12px; }
     @media (min-width: 720px) { .recherche { grid-template-columns: 1fr 1fr auto; align-items: end; } }
     .tuiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }

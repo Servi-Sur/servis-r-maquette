@@ -74,7 +74,7 @@ export interface MarqueurPlan {
     .marqueur.non-verifie rect { fill: #fff; stroke: var(--ocre-texte); stroke-width: .6; }
     .marqueur:hover circle, .marqueur:hover rect, .marqueur:focus-visible circle, .marqueur:focus-visible rect { stroke: var(--texte); stroke-width: .8; }
     .gps circle { fill: #1f6fb2; } .gps .halo { fill: #1f6fb2; fill-opacity: .2; }
-    figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; color: var(--gris); margin-top: 6px; align-items: center; }
+    figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .8125rem; color: var(--gris); margin-top: 6px; align-items: center; }
     .legende { display: inline-flex; gap: 4px; align-items: center; }
     .l-verifie { fill: var(--vert); } .l-non { fill: #fff; stroke: var(--ocre-texte); stroke-width: .5; }
   `,

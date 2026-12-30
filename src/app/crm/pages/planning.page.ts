@@ -115,9 +115,9 @@ import { StatutRdvComponent } from '../ui/statuts.component';
     .semaine { display: grid; gap: 8px; grid-template-columns: 1fr; }
     @media (min-width: 1000px) { .semaine { grid-template-columns: repeat(7, 1fr); } }
     .jour { border: 1px solid var(--bordure); border-radius: 8px; padding: 8px; min-height: 80px; }
-    .jour h3 { font-size: .9rem; text-transform: capitalize; }
+    .jour h3 { font-size: .875rem; text-transform: capitalize; }
     .aujourdhui { border-color: var(--vert); border-width: 2px; background: var(--vert-clair); }
-    .rdv-court { display: flex; flex-direction: column; gap: 2px; padding: 8px; font-size: .9rem; }`,
+    .rdv-court { display: flex; flex-direction: column; gap: 2px; padding: 8px; font-size: .875rem; }`,
 })
 export class PlanningPage implements OnInit {
   protected readonly crm = inject(Crm);

@@ -108,7 +108,7 @@ src/app/
 
 - Angular seulement, pour l'application.
 - `@playwright/test` (développement uniquement) : vérifier la maquette dans un vrai navigateur, comme demandé, et produire les PNG à partir des SVG.
-- Police Lato (licence OFL, `public/licences/Lato-OFL.txt`), embarquée dans le dépôt.
+- Police Figtree variable (licence OFL, `public/licences/Figtree-OFL.txt`), embarquée dans le dépôt : 20 Ko pour le latin, et 10 Ko de latin étendu chargés seulement si un caractère le demande.
 
 ## Ce qui est simulé
 

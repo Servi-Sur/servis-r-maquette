@@ -61,11 +61,11 @@ import { Icone } from '../socle/ui/icone.component';
     .nav { display: none; width: 100%; flex-direction: column; gap: 2px; padding-bottom: 8px; }
     .nav.ouverte { display: flex; }
     .nav a, .lien-nav { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 8px; color: var(--texte);
-      text-decoration: none; font-weight: 700; background: none; border: 0; font: inherit; font-weight: 700; cursor: pointer; text-align: left; }
+      text-decoration: none; font-weight: 600; background: none; border: 0; font: inherit; font-weight: 600; cursor: pointer; text-align: left; }
     .nav a:hover, .lien-nav:hover { background: var(--vert-clair); }
     .nav a.actif { color: var(--vert); background: var(--vert-clair); }
     .inscription { border: 1px solid var(--vert) !important; color: var(--vert) !important; }
-    .compteur { background: var(--ocre); color: #1b2420; border-radius: 999px; font-size: .75rem; padding: 0 7px; font-weight: 700; }
+    .compteur { background: var(--ocre); color: #1b2420; border-radius: 999px; font-size: .75rem; padding: 0 7px; font-weight: 600; }
     .alerte-consentement { background: var(--ocre-clair); padding: 8px 16px; margin: 0 auto; }
     @media (min-width: 900px) {
       .menu-mobile { display: none; }

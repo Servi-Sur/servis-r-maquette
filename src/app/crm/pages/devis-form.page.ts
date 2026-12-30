@@ -84,7 +84,7 @@ interface Brouillon {
     .ligne .lib { grid-column: 1 / -1; }
     @media (min-width: 900px) { .ligne { grid-template-columns: 3fr 90px 140px 130px 44px; } .ligne .lib { grid-column: auto; } }
     .sous-total { margin: 0 0 10px; text-align: right; }
-    .total { font-size: 1.2rem; text-align: right; }`,
+    .total { font-size: 1.125rem; text-align: right; }`,
 })
 export class DevisFormPage implements OnInit {
   protected readonly crm = inject(Crm);

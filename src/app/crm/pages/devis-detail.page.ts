@@ -29,7 +29,7 @@ import { StatutDevisComponent } from '../ui/statuts.component';
             }
             @if (d.modification; as m) {
               <section class="encart encart-ocre pile-petite" aria-labelledby="t-modif" data-test="commentaire-modification">
-                <h2 id="t-modif" style="margin:0;font-size:1.05rem">Modification demandée {{ m.par === 'client' ? 'par le client' : '(déclarée par vous)' }} le {{ m.date | dateFr: 'dateHeure' }}</h2>
+                <h2 id="t-modif" style="margin:0;font-size:1rem">Modification demandée {{ m.par === 'client' ? 'par le client' : '(déclarée par vous)' }} le {{ m.date | dateFr: 'dateHeure' }}</h2>
                 <p style="margin:0">« {{ m.commentaire }} »</p>
               </section>
             }
@@ -95,7 +95,7 @@ import { StatutDevisComponent } from '../ui/statuts.component';
             </section>
             @if (saisieModif() && d.statut === 'envoye') {
               <form class="carte pile-petite" (ngSubmit)="declarerModification()" aria-labelledby="t-decl">
-                <h2 id="t-decl" style="font-size:1.05rem;margin:0">Modification demandée par le client</h2>
+                <h2 id="t-decl" style="font-size:1rem;margin:0">Modification demandée par le client</h2>
                 <div class="champ">
                   <label for="commentaire-modif">Ce que le client demande (obligatoire)</label>
                   <textarea id="commentaire-modif" name="commentaire" [(ngModel)]="commentaire" [attr.aria-invalid]="!!erreurModif()" aria-describedby="err-modif"></textarea>

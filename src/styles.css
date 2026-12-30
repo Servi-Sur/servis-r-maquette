@@ -1,36 +1,57 @@
-/* Servisûr, maquette. Une seule police (Lato, licence OFL), embarquée. */
+/* Servisûr, maquette. Une seule police (Figtree variable, licence OFL), embarquée. */
 @font-face {
-  font-family: 'Lato';
-  src: url('./fonts/lato-400.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Figtree';
+  src: url('./fonts/figtree-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 300 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Lato';
-  src: url('./fonts/lato-700.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Figtree';
+  src: url('./fonts/figtree-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Orientation « A. Proche ». Les rôles et les valeurs viennent des règles de design du projet. */
 :root {
+  /* Action et sélection */
   --vert: #1d5b47;
-  --vert-fonce: #154536;
-  --vert-clair: #edf4f0;
+  --vert-fonce: #174a3a;
+  --vert-appui: #113a2d;
+  --vert-clair: #e9f1ec;
   --vert-moyen: #cfe1d7;
+  /* Accents : étoiles et logo, jamais du texte */
   --ocre: #de8f2b;
-  --ocre-texte: #8a4f08;
-  --ocre-clair: #fbf0e1;
-  --gris: #5f6b66;
+  --compteur: #f2a93b;
+  /* Textes, fonds et contours */
+  --texte: #16211c;
+  --gris: #4f5c56;
   --gris-clair: #f4f6f5;
-  --bordure: #d3ddd8;
-  --texte: #1b2420;
+  --bordure: #e3e8e5;
+  --bordure-champ: #8a9790;
   --rouge: #b42318;
+  /* Statuts et messages : fond, puis texte */
+  --vert-statut-clair: #e4f2e9;
+  --vert-statut: #17613d;
+  --ocre-clair: #fbeed9;
+  --ocre-texte: #7a4506;
   --rouge-clair: #fdecea;
+  --rouge-statut: #9c1c13;
+  --gris-statut-clair: #ecefed;
+  --gris-statut: #46524d;
   --bleu: #1f4e79;
   --bleu-clair: #e8f0f8;
-  --rayon: 8px;
+  /* Formes */
+  --rayon: 10px;
+  --rayon-bloc: 16px;
+  --ombre: 0 1px 2px rgba(22, 33, 28, 0.06), 0 6px 20px rgba(22, 33, 28, 0.07);
+  /* Barre de démo */
   --demo: #23282b;
   --hauteur-barre: 48px;
 }
@@ -47,8 +68,8 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Lato', system-ui, sans-serif;
-  font-size: 16px;
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-size: 1rem;
   line-height: 1.5;
   color: var(--texte);
   background: #fff;
@@ -57,11 +78,15 @@ body {
 h1, h2, h3, h4 {
   line-height: 1.25;
   margin: 0 0 0.5em;
-  font-weight: 700;
+  font-weight: 600;
 }
-h1 { font-size: 1.5rem; }
-h2 { font-size: 1.2rem; }
-h3 { font-size: 1.05rem; }
+h1 { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 1.125rem; }
+h3 { font-size: 1rem; }
+@media (min-width: 720px) {
+  h1 { font-size: 1.875rem; line-height: 1.2; }
+  h2 { font-size: 1.25rem; }
+}
 p { margin: 0 0 0.75em; }
 
 a {
@@ -146,8 +171,10 @@ img, svg {
 .petit {
   font-size: 0.875rem;
 }
-.gras {
-  font-weight: 700;
+.gras,
+strong,
+b {
+  font-weight: 600;
 }
 .centre {
   text-align: center;

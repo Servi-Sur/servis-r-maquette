@@ -63,13 +63,13 @@ interface Lien {
     .haut { display: flex; justify-content: space-between; align-items: center; padding: 8px 16px; border-bottom: 1px solid var(--bordure); }
     .marque { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
     .marque img { height: 36px; width: auto; display: block; }
-    .sous-marque { font-weight: 700; color: var(--ocre-texte); border: 1px solid #efd2a8; background: var(--ocre-clair); padding: 0 8px; border-radius: 6px; font-size: .85rem; }
+    .sous-marque { font-weight: 600; color: var(--ocre-texte); border: 1px solid #efd2a8; background: var(--ocre-clair); padding: 0 8px; border-radius: 6px; font-size: .8125rem; }
     .grand-ecran { display: none; }
     .cote { display: none; padding: 8px 12px 16px; border-bottom: 1px solid var(--bordure); background: var(--gris-clair); }
     .cote.ouvert { display: block; }
     .moi { display: flex; gap: 10px; align-items: center; padding: 8px 4px 12px; }
     nav a, nav button { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 8px 12px; border-radius: 8px; color: var(--texte);
-      text-decoration: none; font: inherit; font-weight: 700; width: 100%; background: none; border: 0; cursor: pointer; text-align: left; }
+      text-decoration: none; font: inherit; font-weight: 600; width: 100%; background: none; border: 0; cursor: pointer; text-align: left; }
     nav a:hover, nav button:hover { background: var(--vert-clair); }
     nav a.actif { background: var(--vert); color: #fff; }
     .compteur { margin-left: auto; background: var(--ocre); color: #1b2420; border-radius: 999px; font-size: .75rem; padding: 0 7px; }

@@ -8,8 +8,7 @@ const racine = process.cwd();
 const img = (n) => join(racine, 'public', 'images', n);
 const logo = await readFile(img('logo.svg'), 'utf8');
 const icone = await readFile(img('icone.svg'), 'utf8');
-const police = (await readFile(join(racine, 'src', 'fonts', 'lato-700.woff2'))).toString('base64');
-const police4 = (await readFile(join(racine, 'src', 'fonts', 'lato-400.woff2'))).toString('base64');
+const police = (await readFile(join(racine, 'src', 'fonts', 'figtree-latin-wght-normal.woff2'))).toString('base64');
 
 const navigateur = await chromium.launch({ channel: process.env.PW_CHANNEL ?? 'msedge' });
 const page = await navigateur.newPage();
@@ -17,9 +16,8 @@ const page = await navigateur.newPage();
 async function capturer(html, largeur, hauteur, fichier, fond = 'transparent') {
   await page.setViewportSize({ width: largeur, height: hauteur });
   await page.setContent(`<!doctype html><html><head><style>
-    @font-face { font-family: Lato; font-weight: 700; src: url(data:font/woff2;base64,${police}) format('woff2'); }
-    @font-face { font-family: Lato; font-weight: 400; src: url(data:font/woff2;base64,${police4}) format('woff2'); }
-    html, body { margin: 0; width: ${largeur}px; height: ${hauteur}px; background: ${fond}; overflow: hidden; font-family: Lato, sans-serif; }
+    @font-face { font-family: Figtree; font-weight: 300 900; src: url(data:font/woff2;base64,${police}) format('woff2'); }
+    html, body { margin: 0; width: ${largeur}px; height: ${hauteur}px; background: ${fond}; overflow: hidden; font-family: Figtree, sans-serif; }
     svg { display: block; width: 100%; height: 100%; }
   </style></head><body>${html}</body></html>`);
   await page.evaluate(() => document.fonts.ready);
@@ -36,8 +34,8 @@ await capturer(`
     background:#fff;border-bottom:18px solid #1D5B47;">
     <div style="width:520px;height:155px">${logo}</div>
     <div>
-      <p style="margin:0 0 14px;font-size:50px;font-weight:700;color:#1b2420;line-height:1.15">Marketplace de services et CRM<br>pour les indépendants de Kinshasa</p>
-      <p style="margin:0;font-size:30px;color:#5F6B66">Maquette interactive · données fictives</p>
+      <p style="margin:0 0 14px;font-size:50px;font-weight:700;color:#16211c;line-height:1.15">Marketplace de services et CRM<br>pour les indépendants de Kinshasa</p>
+      <p style="margin:0;font-size:30px;color:#4f5c56">Maquette interactive · données fictives</p>
     </div>
   </div>`, 1200, 630, img('apercu.png'), '#ffffff');
 

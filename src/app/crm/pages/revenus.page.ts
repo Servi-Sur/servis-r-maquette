@@ -45,7 +45,7 @@ import { Crm } from '../services/crm.service';
     </div>
   `,
   styles: `.chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .chiffres p { margin: 0; } .valeur { font-size: 1.1rem; font-weight: 700; }
+    .chiffres p { margin: 0; } .valeur { font-size: 1.125rem; font-weight: 600; }
     .barre-cellule { width: 30%; vertical-align: middle; }
     .barre { display: block; height: 10px; background: var(--vert); border-radius: 4px; min-width: 2px; }`,
 })

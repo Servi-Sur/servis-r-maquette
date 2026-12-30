@@ -77,8 +77,8 @@ import { DateFrPipe, MontantPipe } from '../socle/ui/pipes';
     </div>
   `,
   styles: `.tuile { display: flex; flex-direction: column; gap: 4px; }
-    .chiffre { font-size: 2rem; font-weight: 700; color: var(--vert); line-height: 1.1; }
-    .montant { font-size: 1.1rem; font-weight: 700; color: var(--vert); }`,
+    .chiffre { font-size: 1.875rem; font-weight: 600; color: var(--vert); line-height: 1.1; }
+    .montant { font-size: 1.125rem; font-weight: 600; color: var(--vert); }`,
 })
 export class TableauDeBordPage {
   protected readonly comptes = inject(Comptes);
