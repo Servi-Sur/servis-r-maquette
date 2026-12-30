@@ -83,7 +83,7 @@ import { BadgeVerification, ReputationComponent } from '../ui/reperes.component'
   styles: `
     .filtres { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .titre-resultats .discret { font-weight: 400; }
-    .bascule { display: flex; gap: 8px; }
+    .bascule { display: flex; gap: 8px; margin-bottom: 12px; }
     .resultat { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
     .corps { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .nom { font-size: 1rem; margin: 0; }

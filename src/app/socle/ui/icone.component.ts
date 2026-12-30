@@ -58,7 +58,7 @@ const TRACES: Record<string, string> = {
     fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" [class.plein]="plein()">
     <path [attr.d]="trace()" [attr.fill]="plein() ? 'currentColor' : 'none'" />
   </svg>`,
-  styles: `:host { display: inline-flex; flex: none; line-height: 0; }`,
+  styles: `:host { display: inline-flex; flex: none; line-height: 0; vertical-align: -.2em; }`,
 })
 export class Icone {
   readonly nom = input.required<string>();

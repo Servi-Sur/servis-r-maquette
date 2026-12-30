@@ -39,7 +39,7 @@ const STATUTS: Record<Signalement['statut'], { texte: string; ton: string }> = {
                     <span class="gras">{{ typeCible[s.cible.type] }} : {{ titreCible(s) }}</span>
                     <span class="petit">{{ s.motif }} · {{ s.date | dateFr: 'dateHeure' }}</span>
                   </span>
-                  <span class="pile-petite" style="text-align:right">
+                  <span class="pile-petite" style="flex:none;align-items:flex-end;text-align:right">
                     <span class="pastille" [class]="'pastille ' + statuts[s.statut].ton">{{ statuts[s.statut].texte }}</span>
                     @if (s.statut === 'ouvert') {
                       <span class="petit"><app-icone nom="horloge" [taille]="14" /> {{ restant(s) }}</span>

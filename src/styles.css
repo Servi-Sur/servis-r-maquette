@@ -191,7 +191,7 @@ img, svg {
 .grille {
   display: grid;
   gap: 16px;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 720px) {
   .grille-2 { grid-template-columns: repeat(2, 1fr); }
@@ -649,6 +649,23 @@ fieldset {
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-bloc);
 }
+.vide strong {
+  color: var(--texte);
+}
+summary {
+  cursor: pointer;
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  summary {
+    padding-block: 10px;
+  }
+}
+/* Dans un lien, les lignes d'un résumé sont des « span » : sans cela, elles se suivraient sans espace. */
+span.pile-petite {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 .liste-nue {
   list-style: none;
   margin: 0;
@@ -684,6 +701,13 @@ dl.details dd {
   font-size: 0.8125rem;
   font-weight: 500;
   line-height: 1.4;
+}
+/* Dans une ligne étroite, c'est le texte voisin qui passe à la ligne, pas le statut qui se resserre. */
+.pastille,
+app-statut-prestation,
+app-statut-devis {
+  flex: none;
+  max-width: 100%;
 }
 .ton-vert { background: var(--vert-statut-clair); color: var(--vert-statut); }
 .ton-ocre { background: var(--ocre-clair); color: var(--ocre-texte); }

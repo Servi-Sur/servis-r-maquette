@@ -13,7 +13,7 @@ import { Crm } from '../services/crm.service';
     <div class="pile">
       <h1>Revenus</h1>
       <p class="encart encart-bleu petit">Les francs congolais et les dollars sont suivis séparément : ils ne sont jamais additionnés. L'encaissé correspond aux encaissements que vous avez déclarés.</p>
-      <div class="grille grille-2">
+      <div class="grille devises">
         @for (dv of devises; track dv) {
           <section class="carte pile-petite" [attr.aria-labelledby]="'t-' + dv">
             <h2 [id]="'t-' + dv">En {{ dv === 'CDF' ? 'francs congolais (FC)' : 'dollars (USD)' }}</h2>
@@ -44,7 +44,8 @@ import { Crm } from '../services/crm.service';
       </div>
     </div>
   `,
-  styles: `.chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  styles: `@media (min-width: 1100px) { .devises { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .chiffres { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
     .chiffres p { margin: 0; } .valeur { font-size: 1.125rem; font-weight: 600; }
     .barre-cellule { width: 30%; vertical-align: middle; }
     .barre { display: block; height: 10px; background: var(--vert); border-radius: 4px; min-width: 2px; }

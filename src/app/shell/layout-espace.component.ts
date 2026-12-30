@@ -45,7 +45,7 @@ import { Menus } from './menus.service';
   styles: `
     .espace { min-height: calc(100vh - var(--hauteur-barre) - var(--hauteur-bas)); }
     .haut { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 16px; border-bottom: 1px solid var(--bordure); }
-    .marque { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; text-decoration: none; }
+    .marque { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; max-width: 100%; min-height: 44px; text-decoration: none; }
     .marque img { height: 34px; width: auto; display: block; }
     .sous-marque { padding: 1px 8px; border-radius: 6px; background: var(--ocre-clair); color: var(--ocre-texte); font-size: .8125rem; font-weight: 600; }
     .grand-ecran { display: none; }

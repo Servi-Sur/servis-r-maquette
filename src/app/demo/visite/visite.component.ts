@@ -42,7 +42,6 @@ import { Visite } from './visite.service';
     .b.principal { background: var(--demo); color: #fff; }
     .b.petit { padding: 4px; border-color: transparent; }
     .b[disabled] { opacity: .45; cursor: not-allowed; }
-    .b:focus-visible { outline: 3px solid var(--ocre); outline-offset: 1px; }
   `,
 })
 export class VisitePanneau {
