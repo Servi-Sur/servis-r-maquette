@@ -30,6 +30,20 @@ npm run test:e2e              # Playwright : sous-dossier, visite x2, liens Couv
 
 Les tests Playwright utilisent Microsoft Edge installé sur le poste (`PW_CHANNEL=chrome` pour Chrome).
 
+## Travailler avec Claude
+
+Clonez les trois dépôts côte à côte, puis lancez Claude Code dans le dépôt à modifier :
+
+```bash
+git clone https://github.com/Servi-Sur/servis-r-maquette.git
+git clone https://github.com/Servi-Sur/servisur-back.git
+git clone https://github.com/Servi-Sur/servisur-front.git
+cd servis-r-maquette
+claude
+```
+
+Claude lit seul les règles de [`CLAUDE.md`](CLAUDE.md). La maquette fait référence pour l'apparence : un changement se fait d'abord ici, puis dans `servisur-front`.
+
 ## Déployer sur GitHub Pages
 
 1. Créer un dépôt vide sur GitHub, sans README.
