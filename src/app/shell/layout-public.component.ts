@@ -56,25 +56,24 @@ import { Menus } from './menus.service';
     .entete { border-bottom: 1px solid var(--bordure); background: #fff; }
     .barre { display: flex; align-items: center; justify-content: space-between; gap: 0 16px; min-height: 56px; padding-top: 0; padding-bottom: 0; flex-wrap: wrap; }
     .marque { display: inline-flex; align-items: center; min-height: 44px; }
-    .marque img { display: block; height: 36px; width: auto; }
+    .marque img { display: block; height: 30px; width: auto; }
     .nav { display: none; width: 100%; flex-direction: column; gap: 2px; padding-bottom: 12px; }
     .nav.ouverte { display: flex; }
-    .lien { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 6px 12px; border: 0; border-radius: var(--rayon); background: none; color: var(--texte);
+    .lien { display: flex; align-items: center; gap: 6px; min-height: var(--h-lien); padding: 4px 10px; border: 0; border-radius: var(--rayon); background: none; color: var(--texte);
       font: inherit; font-size: .875rem; font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color .15s, color .15s; }
     @media (hover: hover) { .lien:hover { background: var(--gris-clair); } }
     .lien:active { background: #e3e8e5; }
     .lien.actif { background: var(--vert-clair); color: var(--vert); font-weight: 600; }
     .compte { position: relative; }
-    .panneau { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 240px; padding: 6px; border: 1px solid var(--bordure); border-radius: var(--rayon-bloc);
+    .panneau { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; width: 220px; padding: 4px; border: 1px solid var(--bordure); border-radius: var(--rayon-bloc);
       background: #fff; box-shadow: 0 8px 24px rgba(22, 33, 28, .12); }
     .alerte-consentement { background: var(--ocre-clair); padding-top: 8px; padding-bottom: 8px; }
     @media (min-width: 900px) {
-      .barre { min-height: 64px; flex-wrap: nowrap; }
+      .barre { min-height: 56px; flex-wrap: nowrap; }
       .menu-mobile { display: none; }
       .nav { display: flex; flex-direction: row; align-items: center; gap: 4px; width: auto; flex: 1; padding: 0; }
       .compte, .inscription { margin-left: auto; }
     }
-    @media (min-width: 1024px) and (pointer: fine) { .lien { min-height: 40px; } }
     .pied { border-top: 1px solid var(--bordure); margin-top: 32px; }
     main:focus { outline: none; }
   `,

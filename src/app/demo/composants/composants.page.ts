@@ -30,11 +30,11 @@ import { BarreDuBas, GroupeLiens } from '../../shell/menus.service';
       <div class="deux">
         <section aria-labelledby="c-textes">
           <h2 id="c-textes">Textes</h2>
-          <p class="ex-titre">Titre de page, 30</p>
-          <p class="ex-section">Titre de section, 20</p>
-          <p>Texte de lecture en 16, pour les descriptions, les messages et les champs.</p>
+          <p class="ex-titre">Titre de page, 24</p>
+          <p class="ex-section">Titre de section, 17</p>
+          <p>Texte de lecture en 15, pour les descriptions et les messages.</p>
           <p class="petit">Texte d'interface en 14, pour les listes, tableaux et boutons.</p>
-          <p class="aide">Légende en 13. Police : Figtree. Sous 720 px, les titres passent à 22 et 18.</p>
+          <p class="aide">Légende en 13. Police : Figtree. Sous 720 px, les titres passent à 20 et 16.</p>
         </section>
         <section aria-labelledby="c-couleurs">
           <h2 id="c-couleurs">Couleurs</h2>
@@ -191,9 +191,9 @@ import { BarreDuBas, GroupeLiens } from '../../shell/menus.service';
     .page h2 { margin-bottom: 12px; }
     .deux, .trois { display: grid; gap: 40px; align-items: start; }
     @media (min-width: 900px) { .deux { grid-template-columns: 1fr 1fr; } .trois { grid-template-columns: repeat(3, 1fr); } .champs { grid-template-columns: repeat(4, 1fr); } }
-    .ex-titre { margin: 0 0 4px; font-size: 1.875rem; line-height: 1.2; font-weight: 700; letter-spacing: -.01em; }
-    .ex-section { margin: 0 0 4px; font-size: 1.25rem; font-weight: 600; }
-    @media (max-width: 719px) { .ex-titre { font-size: 1.375rem; } .ex-section { font-size: 1.125rem; } }
+    .ex-titre { margin: 0 0 4px; font-size: 1.5rem; line-height: 1.2; font-weight: 600; letter-spacing: -.01em; }
+    .ex-section { margin: 0 0 4px; font-size: 1.0625rem; font-weight: 600; }
+    @media (max-width: 719px) { .ex-titre { font-size: 1.25rem; } .ex-section { font-size: 1rem; } }
     .couleurs { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
     .echantillon { display: block; height: 48px; margin-bottom: 4px; border: 1px solid var(--bordure); border-radius: var(--rayon); }
     .boutons { display: grid; gap: 14px 16px; }

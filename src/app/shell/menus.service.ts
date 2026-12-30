@@ -128,6 +128,11 @@ export class Menus {
   /** Menu latéral du professionnel et de l'administrateur. */
   readonly lateral = computed<GroupeLiens[]>(() => (this.comptes.role() === 'admin' ? this.admin() : this.pro()));
 
+  /** Menu latéral sur ordinateur : les rubriques, sans le groupe « Compte ». */
+  readonly rubriques = computed<GroupeLiens[]>(() => this.lateral().slice(0, -1));
+  /** Groupe « Compte », ouvert depuis le nom en bas du menu latéral. */
+  readonly compteLateral = computed<GroupeLiens>(() => ({ ...this.lateral().at(-1)!, titre: undefined }));
+
   /** Barre du bas : les rubriques principales, et tous les autres liens du rôle dans « Plus ». */
   readonly bas = computed<BarreDuBas | null>(() => {
     const role = this.comptes.role();

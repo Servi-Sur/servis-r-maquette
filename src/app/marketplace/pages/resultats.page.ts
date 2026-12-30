@@ -59,7 +59,7 @@ import { BadgeVerification, ReputationComponent } from '../ui/reperes.component'
           @for (r of resultats(); track r.compteId) {
             <li>
               <article class="carte resultat" [attr.aria-labelledby]="'nom-' + r.compteId">
-                <app-avatar [nom]="r.vue.compte.nom" [taille]="52" />
+                <app-avatar [nom]="r.vue.compte.nom" [taille]="44" />
                 <div class="corps">
                   <div class="rangee-espacee">
                     <h2 [id]="'nom-' + r.compteId" class="nom"><a [routerLink]="['/professionnels', r.compteId]">{{ r.vue.compte.nom }}</a></h2>

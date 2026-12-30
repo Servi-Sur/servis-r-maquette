@@ -17,19 +17,19 @@ let numero = 0;
       <ul class="liste-nue" [attr.aria-labelledby]="g.titre ? prefixe + i : null">
         @for (l of g.liens; track l.lien) {
           <li><a class="lien" [routerLink]="l.lien" [class.actif]="menus.actif(l)" [attr.aria-current]="menus.actif(l) ? 'page' : null">
-            <app-icone [nom]="l.icone" /><span>{{ l.libelle }}</span><app-compteur [n]="l.compteur ?? 0" [suffixe]="l.suffixe ?? 'en attente'" />
+            <app-icone [nom]="l.icone" [taille]="18" /><span>{{ l.libelle }}</span><app-compteur [n]="l.compteur ?? 0" [suffixe]="l.suffixe ?? 'en attente'" />
           </a></li>
         }
         @if (g.deconnexion) {
-          <li><button type="button" class="lien" (click)="menus.deconnecter()"><app-icone nom="deconnexion" /><span>Se déconnecter</span></button></li>
+          <li><button type="button" class="lien" (click)="menus.deconnecter()"><app-icone nom="deconnexion" [taille]="18" /><span>Se déconnecter</span></button></li>
         }
       </ul>
     }
   `,
   styles: `
     :host { display: block; }
-    .titre { margin: 0; padding: 16px 12px 4px; font-size: .75rem; line-height: 1rem; color: var(--gris); }
-    .lien { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 12px; border: 0; border-radius: var(--rayon);
+    .titre { margin: 0; padding: 14px 10px 4px; font-size: .75rem; font-weight: 500; line-height: 1rem; color: var(--gris); }
+    .lien { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--h-lien); padding: 4px 10px; border: 0; border-radius: var(--rayon);
       background: none; color: var(--texte); font: inherit; font-size: .875rem; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer;
       transition: background-color .15s, color .15s; }
     .lien > span { flex: 1; min-width: 0; }
@@ -37,7 +37,6 @@ let numero = 0;
     @media (hover: hover) { .lien:hover { background: var(--gris-clair); } }
     .lien:active { background: #e3e8e5; }
     .lien.actif { background: var(--vert-clair); color: var(--vert); font-weight: 600; }
-    @media (min-width: 1024px) and (pointer: fine) { .lien { min-height: 40px; } }
   `,
 })
 export class LiensMenu {

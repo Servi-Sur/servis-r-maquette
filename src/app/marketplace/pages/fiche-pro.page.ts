@@ -28,7 +28,7 @@ import { Signaler } from '../ui/signaler.component';
           <div class="encart encart-rouge" role="alert"><p style="margin:0">Ce profil n'est plus disponible.</p></div>
         } @else {
           <section class="carte entete" aria-labelledby="t-nom">
-            <app-avatar [nom]="v.compte.nom" [taille]="72" />
+            <app-avatar [nom]="v.compte.nom" [taille]="56" />
             <div class="pile-petite">
               <div class="rangee"><h1 id="t-nom" style="margin:0">{{ v.compte.nom }}</h1><app-badge-verification [verifie]="v.verifie" /></div>
               <p style="margin:0">{{ metiers() }} · {{ v.profil.commune }}</p>
@@ -43,7 +43,7 @@ import { Signaler } from '../ui/signaler.component';
                 } @else {
                   <a class="btn btn-bloc" routerLink="/compte/connexion" [queryParams]="{ retour: '/demande/' + v.profil.compteId }" data-test="envoyer-une-demande">Envoyer une demande</a>
                 }
-                <p class="aide" style="margin:0">Discuter d'abord est conseillé, pas obligatoire.</p>
+                <p class="aide" style="margin-bottom:0">Discuter d'abord est conseillé, pas obligatoire.</p>
               }
               <p class="petit discret" style="margin:4px 0 0"><app-icone nom="telephone" [taille]="14" />
                 @if (relanceAutorisee()) { Accepte d'être relancé sur WhatsApp avant d'accepter une demande. } @else { Numéro visible après acceptation de votre demande. }</p>
@@ -60,7 +60,7 @@ import { Signaler } from '../ui/signaler.component';
             </div>
           }
 
-          <div class="grille grille-2">
+          <div class="grille grille-2 en-haut">
             <section class="carte pile-petite" aria-labelledby="t-desc">
               <h2 id="t-desc">Présentation</h2>
               <p>{{ v.profil.description || 'Pas encore de description.' }}</p>

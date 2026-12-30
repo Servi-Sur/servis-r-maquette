@@ -6,8 +6,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `@if (n() > 0) { <span class="compteur">{{ texte() }}<span class="visuellement-cache"> {{ suffixe() }}</span></span> }`,
   styles: `:host { display: inline-flex; flex: none; }
-    .compteur { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--compteur); color: var(--texte);
-      font-size: .75rem; font-weight: 600; line-height: 20px; text-align: center; }`,
+    :host(:empty) { display: none; }
+    .compteur { min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--compteur); color: var(--texte);
+      font-size: .75rem; font-weight: 600; line-height: 18px; text-align: center; }`,
 })
 export class Compteur {
   readonly n = input.required<number>();

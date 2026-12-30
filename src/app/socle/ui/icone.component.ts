@@ -62,7 +62,7 @@ const TRACES: Record<string, string> = {
 })
 export class Icone {
   readonly nom = input.required<string>();
-  readonly taille = input(20);
+  readonly taille = input(18);
   readonly plein = input(false);
   protected readonly trace = computed(() => TRACES[this.nom()] ?? TRACES['info']);
 }

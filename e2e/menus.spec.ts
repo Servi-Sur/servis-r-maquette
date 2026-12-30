@@ -37,7 +37,7 @@ async function atteindre(page: Page, selecteur: string) {
   // Un menu ouvert pendant un changement de page se referme à l'arrivée : on recommence alors.
   await expect(async () => {
     if (await cible.count()) return;
-    await page.locator('[data-test="bouton-plus"], [data-test="bouton-compte"], header button[aria-expanded]').filter({ visible: true }).first().click();
+    await page.locator('[data-test="bouton-plus"], [data-test="bouton-compte"], [data-test="bouton-compte-espace"], header button[aria-expanded]').filter({ visible: true }).first().click();
     await expect(cible).toBeVisible({ timeout: 1000 });
   }).toPass({ timeout: 10_000 });
   return cible;
@@ -105,6 +105,23 @@ for (const [nom, taille, bouton, panneau] of [
   });
 }
 
+test('menu du compte professionnel au clavier : ouverture, premier lien, Échap, retour au bouton', async ({ page }) => {
+  await page.setViewportSize(ORDINATEUR);
+  await ouvrirPropre(page);
+  await role(page, 'Professionnel A');
+  const b = page.getByTestId('bouton-compte-espace');
+  const p = page.getByTestId('menu-compte-espace');
+  await expect(b.locator('.compteur')).toBeVisible();
+  await b.focus();
+  await page.keyboard.press('Enter');
+  await expect(p).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Tab');
+  await expect(p.getByRole('link').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(p).toHaveCount(0);
+  await expect(b).toBeFocused();
+});
+
 test('barre du bas : présente pour le client et le professionnel, aux bonnes largeurs', async ({ page }) => {
   await ouvrirPropre(page);
   const barre = page.getByTestId('barre-bas');
@@ -127,8 +144,9 @@ test('barre du bas : présente pour le client et le professionnel, aux bonnes la
 });
 
 /** Bas d'un élément, et haut de la barre du bas. */
-async function auDessusDeLaBarre(page: Page, selecteur: string) {
+async function auDessusDeLaBarre(page: Page, selecteur: string, avant?: () => Promise<void>) {
   await expect(async () => {
+    await avant?.();
     const [bas, barre] = await page.evaluate((s) => [document.querySelector(s)!.getBoundingClientRect().bottom, document.querySelector('[data-test="barre-bas"]')!.getBoundingClientRect().top], selecteur);
     expect(bas, selecteur).toBeLessThanOrEqual(barre + 0.5);
   }).toPass({ timeout: 5000 });
@@ -141,8 +159,8 @@ test('la barre du bas ne cache ni la fin de page, ni la saisie, ni les confirmat
   for (const chemin of ['#/', '#/recherche?metier=electricien&commune=Lemba', '#/professionnels/pro-a', '#/mes-documents']) {
     await page.goto(chemin);
     await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
-    await finDePage();
-    await auDessusDeLaBarre(page, 'footer p');
+    // Le défilement est refait à chaque essai : la page grandit encore juste après son affichage.
+    await auDessusDeLaBarre(page, 'footer p', finDePage);
   }
   await page.goto('#/messages/conv-cli-1-pro-b');
   await expect(page.getByTestId('texte-message')).toBeVisible();
@@ -156,8 +174,7 @@ test('la barre du bas ne cache ni la fin de page, ni la saisie, ni les confirmat
   await role(page, 'Professionnel A');
   await page.goto('#/espace-pro/devis');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await finDePage();
-  await auDessusDeLaBarre(page, 'main details');
+  await auDessusDeLaBarre(page, 'main details', finDePage);
 
   await page.getByRole('button', { name: 'Outils' }).click();
   await page.getByTestId('demarrer-visite').click();
@@ -203,6 +220,20 @@ test('au clavier, l\'élément sélectionné n\'est jamais caché par une barre 
     expect(r.bas, r.nom).toBeLessThanOrEqual(r.barre + 0.5);
   }
   expect(vus).toBeGreaterThan(5);
+});
+
+test("à l'impression, la facture garde son en-tête et perd les menus", async ({ page }) => {
+  await page.setViewportSize(ORDINATEUR);
+  await ouvrirPropre(page);
+  await role(page, 'Professionnel A');
+  await page.goto('./#/espace-pro/devis');
+  await page.getByRole('tab', { name: /Factures/ }).click();
+  await page.locator('main a[href*="espace-pro/factures/"]').first().click();
+  await page.locator('main a[href$="/apercu"]').first().click();
+  await expect(page.locator('.doc-tete').first()).toBeVisible();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.doc-tete').first()).toBeVisible();
+  await expect(page.locator('app-layout-espace aside')).toBeHidden();
 });
 
 test('un bouton en cours refuse un second envoi', async ({ page }) => {

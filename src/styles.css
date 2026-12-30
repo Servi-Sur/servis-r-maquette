@@ -48,9 +48,14 @@
   --bleu: #1f4e79;
   --bleu-clair: #e8f0f8;
   /* Formes */
-  --rayon: 10px;
-  --rayon-bloc: 16px;
-  --ombre: 0 1px 2px rgba(22, 33, 28, 0.06), 0 6px 20px rgba(22, 33, 28, 0.07);
+  --rayon: 8px;
+  --rayon-bloc: 12px;
+  /* Proportions : au doigt par défaut, resserrées à la souris (voir plus bas). */
+  --h-commande: 40px;
+  --h-champ: 42px;
+  --h-lien: 44px;
+  --texte-champ: 1rem;
+  --ombre: 0 0 0 1px rgba(22, 33, 28, 0.07), 0 1px 3px rgba(22, 33, 28, 0.07);
   /* Barre de démo */
   --demo: #23282b;
   --hauteur-barre: 48px;
@@ -65,6 +70,15 @@
   --icone-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
   --icone-reseau-coupe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9a15 15 0 0 1 6-3.4 M22 9a15 15 0 0 0-9-3.9 M5 12.5a10 10 0 0 1 4-2.3 M19 12.5a10 10 0 0 0-2.3-1.6 M8.5 16a5 5 0 0 1 7 0 M12 19.5v.5 M3 3l18 18'/%3E%3C/svg%3E");
   --icone-bas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6l6-6'/%3E%3C/svg%3E");
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  :root {
+    --h-commande: 34px;
+    --h-champ: 36px;
+    --h-lien: 34px;
+    --texte-champ: 0.875rem;
+  }
 }
 
 *,
@@ -82,8 +96,8 @@ html {
 body {
   margin: 0;
   font-family: 'Figtree', system-ui, sans-serif;
-  font-size: 1rem;
-  line-height: 1.5;
+  font-size: 0.9375rem;
+  line-height: 1.45;
   color: var(--texte);
   background: #fff;
   overflow-wrap: break-word;
@@ -93,17 +107,17 @@ body {
 
 h1, h2, h3, h4 {
   line-height: 1.25;
-  margin: 0 0 0.5em;
+  margin: 0 0 8px;
   font-weight: 600;
 }
-h1 { font-size: 1.375rem; font-weight: 700; letter-spacing: -0.01em; }
-h2 { font-size: 1.125rem; }
-h3 { font-size: 1rem; }
+h1 { font-size: 1.25rem; letter-spacing: -0.01em; }
+h2 { font-size: 1rem; }
+h3 { font-size: 0.9375rem; margin-bottom: 4px; }
 @media (min-width: 720px) {
-  h1 { font-size: 1.875rem; line-height: 1.2; }
-  h2 { font-size: 1.25rem; }
+  h1 { font-size: 1.5rem; line-height: 1.2; }
+  h2 { font-size: 1.0625rem; }
 }
-p { margin: 0 0 0.75em; }
+p { margin: 0 0 8px; }
 
 /* :where() laisse la priorité aux liens habillés en bouton, en carte ou en menu. */
 :where(a) {
@@ -188,18 +202,27 @@ img, svg {
   align-items: center;
   justify-content: space-between;
 }
+.rangee-espacee > :is(h1, h2, h3) { margin-bottom: 0; }
+.carte > .rangee-espacee:has(> h2) { margin-bottom: 8px; }
 .grille {
   display: grid;
   gap: 16px;
   grid-template-columns: minmax(0, 1fr);
 }
+/* Quatre chiffres clés : deux par ligne dès 340 px, sinon ils repoussent le contenu hors de l'écran. */
+@media (min-width: 340px) {
+  .grille-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+}
 @media (min-width: 720px) {
   .grille-2 { grid-template-columns: repeat(2, 1fr); }
   .grille-3 { grid-template-columns: repeat(3, 1fr); }
-  .grille-4 { grid-template-columns: repeat(2, 1fr); }
 }
 @media (min-width: 1100px) {
-  .grille-4 { grid-template-columns: repeat(4, 1fr); }
+  .grille-4 { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+}
+/* Deux blocs de longueur différente : le plus court garde sa hauteur au lieu de s'étirer sur du vide. */
+.en-haut {
+  align-items: start;
 }
 .discret {
   color: var(--gris);
@@ -232,8 +255,9 @@ b {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 6px 16px;
+  position: relative;
+  min-height: var(--h-commande);
+  padding: 4px 14px;
   border-radius: var(--rayon);
   border: 1px solid var(--contour);
   background: var(--fond);
@@ -247,9 +271,11 @@ b {
   text-align: center;
   transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
-@media (min-width: 1024px) and (pointer: fine) {
-  .btn { min-height: 40px; }
+/* Au doigt, le bouton se voit sur 40 px et se touche sur 44. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .btn::after { content: ''; position: absolute; inset: -3px 0; }
 }
+.btn > app-icone { margin-left: -2px; }
 @media (hover: hover) {
   .btn:hover { background: var(--fond-survol); }
 }
@@ -273,8 +299,8 @@ b {
   --fond-appui: #e0e5e2;
   --contour: transparent;
   --encre: var(--vert);
-  padding-left: 12px;
-  padding-right: 12px;
+  padding-left: 10px;
+  padding-right: 10px;
 }
 .btn-danger {
   --fond-survol: var(--rouge-clair);
@@ -364,9 +390,9 @@ input[type='time'],
 select,
 textarea {
   font: inherit;
-  font-size: 1rem;
-  min-height: 44px;
-  padding: 8px 12px;
+  font-size: var(--texte-champ);
+  min-height: var(--h-champ);
+  padding: 6px 10px;
   border: 1px solid var(--bordure-champ);
   border-radius: var(--rayon);
   background: #fff;
@@ -379,7 +405,7 @@ textarea {
   opacity: 1;
 }
 textarea {
-  min-height: 96px;
+  min-height: 80px;
   resize: vertical;
 }
 input:disabled,
@@ -395,9 +421,9 @@ input[type='file'] {
   max-width: 100%;
 }
 input[type='file']::file-selector-button {
-  min-height: 44px;
+  min-height: var(--h-commande);
   margin-right: 12px;
-  padding: 6px 16px;
+  padding: 4px 14px;
   border: 1px solid var(--bordure-champ);
   border-radius: var(--rayon);
   background: #fff;
@@ -434,12 +460,12 @@ textarea[aria-invalid='true'] {
 /* Liste déroulante : l'élément du navigateur, avec un chevron dessiné. */
 .champ select {
   appearance: none;
-  padding-right: 40px;
+  padding-right: 32px;
   text-overflow: ellipsis;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316211c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6l6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
-  background-position: right 12px center;
-  background-size: 20px;
+  background-position: right 9px center;
+  background-size: 16px;
 }
 /* Sur ordinateur, la liste ouverte est habillée aussi. Ailleurs, celle du système reste. */
 @supports (appearance: base-select) {
@@ -468,8 +494,8 @@ textarea[aria-invalid='true'] {
       display: flex;
       align-items: center;
       gap: 12px;
-      min-height: 40px;
-      padding: 4px 10px;
+      min-height: 32px;
+      padding: 4px 8px;
       border-radius: 6px;
     }
     .champ select option::checkmark {
@@ -497,7 +523,7 @@ textarea[aria-invalid='true'] {
 fieldset {
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-bloc);
-  padding: 12px 16px 16px;
+  padding: 4px 14px 8px;
   margin: 0;
   min-width: 0;
 }
@@ -506,11 +532,11 @@ fieldset {
 :where(input[type='checkbox'], input[type='radio']) {
   appearance: none;
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   margin: 0;
   border: 1.5px solid var(--bordure-champ);
-  border-radius: 6px;
+  border-radius: 5px;
   background: #fff center / 100% no-repeat;
   cursor: pointer;
 }
@@ -537,10 +563,11 @@ fieldset {
   display: flex;
   gap: 10px;
   align-items: flex-start;
-  min-height: 44px;
-  padding: 10px 0;
+  min-height: var(--h-lien);
+  padding: calc((var(--h-lien) - 1.3125rem) / 2) 0;
   cursor: pointer;
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 .case > input {
   margin-top: 1px;
@@ -555,8 +582,12 @@ fieldset {
 .carte {
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-bloc);
-  padding: 16px;
+  padding: 14px 16px;
   background: #fff;
+}
+/* Le dernier élément n'ajoute pas sa marge à celle du bloc : c'était l'espace vide en bas des cartes. */
+:is(.carte, .encart, .citation, .vide, fieldset, .corps) > :last-child {
+  margin-bottom: 0;
 }
 /* Une carte cliquable porte l'ombre, sans contour visible (il reste transparent pour les contrastes forcés). */
 .carte-lien {
@@ -589,17 +620,17 @@ fieldset {
   --ton: var(--vert-statut);
   --icone: var(--icone-check);
   position: relative;
-  padding: 12px 16px 12px 44px;
+  padding: 10px 14px 10px 40px;
   border-radius: var(--rayon);
   background: var(--vert-statut-clair);
 }
 .encart::before {
   content: '';
   position: absolute;
-  left: 14px;
-  top: 14px;
-  width: 20px;
-  height: 20px;
+  left: 13px;
+  top: 11px;
+  width: 18px;
+  height: 18px;
   background: var(--ton);
   mask: var(--icone) center / contain no-repeat;
 }
@@ -623,7 +654,7 @@ fieldset {
 }
 /* Texte repris d'une autre personne : réponse à un avis, contenu signalé. */
 .citation {
-  padding: 12px 16px;
+  padding: 8px 12px;
   border-radius: var(--rayon);
   background: var(--gris-clair);
 }
@@ -644,7 +675,7 @@ fieldset {
 }
 .vide {
   text-align: center;
-  padding: 24px 16px;
+  padding: 20px 16px;
   color: var(--gris);
   border: 1px solid var(--bordure);
   border-radius: var(--rayon-bloc);
@@ -672,8 +703,15 @@ span.pile-petite {
   padding: 0;
 }
 .liste-lignes > li {
-  padding: 12px 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--bordure);
+}
+/* Dans une carte, la première et la dernière ligne s'appuient sur la marge du bloc. */
+.carte > .liste-lignes > li:first-child {
+  padding-top: 4px;
+}
+.carte > .liste-lignes > li:last-child {
+  padding-bottom: 0;
 }
 .liste-lignes > li:last-child {
   border-bottom: 0;
@@ -696,9 +734,9 @@ dl.details dd {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 10px 2px 8px;
-  border-radius: 14px;
-  font-size: 0.8125rem;
+  padding: 1px 8px 1px 6px;
+  border-radius: 6px;
+  font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.4;
 }
@@ -729,8 +767,8 @@ table.tableau {
 }
 .tableau th,
 .tableau td {
-  height: 46px;
-  padding: 6px 12px;
+  height: 40px;
+  padding: 4px 14px;
   text-align: left;
   vertical-align: middle;
 }
@@ -740,7 +778,7 @@ table.tableau {
   border-top: 1px solid var(--bordure);
 }
 .tableau thead th {
-  height: 40px;
+  height: 34px;
   background: var(--gris-clair);
   font-size: 0.8125rem;
   font-weight: 500;
@@ -785,7 +823,7 @@ table.tableau {
   }
   .tableau tbody tr {
     margin-bottom: 8px;
-    padding: 8px 14px;
+    padding: 6px 12px;
     border: 1px solid var(--bordure);
     border-radius: var(--rayon-bloc);
     background: #fff;
@@ -797,8 +835,8 @@ table.tableau {
   .tableau tbody td.droite {
     position: relative;
     height: auto;
-    min-height: 32px;
-    padding: 6px 0 6px 42%;
+    min-height: 26px;
+    padding: 3px 0 3px 38%;
     text-align: left;
   }
   .tableau tbody td::before {
@@ -806,8 +844,8 @@ table.tableau {
     content: attr(data-nom) / '';
     position: absolute;
     left: 0;
-    top: 6px;
-    width: 40%;
+    top: 4px;
+    width: 36%;
     font-size: 0.8125rem;
     color: var(--gris);
   }
@@ -825,6 +863,10 @@ table.tableau {
   }
 }
 
+.tableau-conteneur + .aide {
+  margin-top: 8px;
+}
+
 /* Onglets */
 .onglets {
   display: flex;
@@ -836,8 +878,8 @@ table.tableau {
 .onglets a {
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  padding: 6px 14px;
+  min-height: var(--h-lien);
+  padding: 4px 12px;
   border: 0;
   border-radius: var(--rayon);
   background: none;
@@ -848,10 +890,6 @@ table.tableau {
   cursor: pointer;
   text-decoration: none;
   transition: background-color 0.15s, color 0.15s;
-}
-@media (min-width: 1024px) and (pointer: fine) {
-  .onglets button,
-  .onglets a { min-height: 40px; }
 }
 @media (hover: hover) {
   .onglets button:hover,
@@ -896,7 +934,8 @@ table.tableau {
   app-visite,
   app-retours,
   app-barre-bas,
-  header,
+  .entete,
+  .haut,
   nav,
   aside {
     display: none !important;
