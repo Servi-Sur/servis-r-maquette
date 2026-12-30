@@ -30,6 +30,12 @@ import { StatutDevisComponent } from '../ui/statuts.component';
             <button type="button" class="btn btn-neutre" [attr.aria-pressed]="filtre() === f.code" (click)="filtre.set(f.code)">{{ f.libelle }}</button>
           }
         </div>
+        <div class="champ filtre-liste">
+          <label for="filtre-statut">Statut</label>
+          <select id="filtre-statut" (change)="filtre.set($any($event.target).value)">
+            @for (f of filtres; track f.code) { <option [value]="f.code" [selected]="filtre() === f.code">{{ f.libelle }}</option> }
+          </select>
+        </div>
         @if (devis().length === 0) { <p class="vide">Aucun devis.</p> } @else {
         <div class="tableau-conteneur">
           <table class="tableau" role="table">
@@ -81,6 +87,11 @@ import { StatutDevisComponent } from '../ui/statuts.component';
         </form>
       </details>
     </div>
+  `,
+  styles: `
+    /* Sur téléphone, une liste remplace les boutons, qui prenaient trois lignes. */
+    .filtre-liste { display: none; }
+    @media (max-width: 719px) { .filtres { display: none; } .filtre-liste { display: flex; } }
   `,
 })
 export class DocumentsPage {
