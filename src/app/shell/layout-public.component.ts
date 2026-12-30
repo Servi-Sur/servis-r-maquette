@@ -55,7 +55,8 @@ import { Menus } from './menus.service';
   styles: `
     .entete { border-bottom: 1px solid var(--bordure); background: #fff; }
     .barre { display: flex; align-items: center; justify-content: space-between; gap: 0 16px; min-height: 56px; padding-top: 0; padding-bottom: 0; flex-wrap: wrap; }
-    .marque { display: inline-flex; align-items: center; min-height: 44px; }
+    /* La hauteur de la barre : le logo ne bouge pas quand le menu ouvert passe à la ligne. */
+    .marque { display: inline-flex; align-items: center; min-height: 56px; }
     .marque img { display: block; height: 30px; width: auto; }
     .nav { display: none; width: 100%; flex-direction: column; gap: 2px; padding-bottom: 12px; }
     .nav.ouverte { display: flex; }
