@@ -60,7 +60,7 @@ export interface ApercuWhatsapp {
     .bulle .texte { white-space: pre-wrap; margin: 6px 0 2px; word-break: break-word; }
     .meta { margin: 0; font-size: .75rem; color: var(--gris); text-align: right; display: flex; gap: 4px; justify-content: flex-end; align-items: center; }
     .wa-saisie { display: grid; gap: 8px; padding: 10px; background: #fff; border-top: 1px solid var(--bordure); }
-    .wa-saisie textarea { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--bordure); border-radius: 8px; resize: vertical; }
+    .wa-saisie textarea { width: 100%; font: inherit; font-size: var(--texte-champ); padding: 8px; border: 1px solid var(--bordure-champ); border-radius: var(--rayon); resize: vertical; }
     .apercu { display: flex; gap: 10px; align-items: center; background: #fff; border-left: 4px solid var(--vert); border-radius: 6px; padding: 8px; }
     .apercu p { margin: 0; }
   `,

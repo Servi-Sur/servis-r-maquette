@@ -36,7 +36,7 @@ const MOTIFS: Record<Metier, string> = {
     <rect width="160" height="120" [attr.fill]="fond()" />
     <g [attr.transform]="transformation()" [innerHTML]="motif()"></g>
   </svg>`,
-  styles: `:host { display: block; border-radius: 8px; overflow: hidden; border: 1px solid var(--bordure); }
+  styles: `:host { display: block; border-radius: var(--rayon); overflow: hidden; border: 1px solid var(--bordure); }
     svg { display: block; width: 100%; height: auto; }`,
 })
 export class Illustration {

@@ -30,7 +30,7 @@ const LIBELLES: Record<string, string> = {
           <ul class="liste-nue grille grille-2">
             @for (c of g.comptes; track c.id) {
               <li>
-                <button type="button" class="carte compte" (click)="choisir(c)" [disabled]="c.statut === 'suspendu'">
+                <button type="button" class="carte carte-lien compte" (click)="choisir(c)" [disabled]="c.statut === 'suspendu'">
                   <app-avatar [nom]="c.nom" [taille]="40" />
                   <span class="texte">
                     <span class="gras">{{ c.nom }}</span>
@@ -47,8 +47,6 @@ const LIBELLES: Record<string, string> = {
     </div>
   `,
   styles: `.compte { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; font: inherit; cursor: pointer; min-height: 64px; }
-    .compte:hover:not([disabled]) { border-color: var(--vert); }
-    .compte[disabled] { opacity: .6; cursor: not-allowed; }
     .texte { display: flex; flex-direction: column; }`,
 })
 export class ConnexionPage {

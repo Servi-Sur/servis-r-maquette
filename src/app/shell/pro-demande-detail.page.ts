@@ -38,7 +38,7 @@ import { Retours } from '../socle/ui/retours.service';
 
           @if (fiche(); as f) {
             <section class="encart pile-petite" [class.surligne]="recente()" role="status" data-test="crm-cree" aria-labelledby="t-crm">
-              <h2 id="t-crm" style="margin:0"><app-icone nom="check" /> Dans votre CRM, sans ressaisie</h2>
+              <h2 id="t-crm" style="margin:0">Dans votre CRM, sans ressaisie</h2>
               <p class="petit" style="margin:0">{{ issueTexte() }}</p>
               <div class="rangee">
                 <a class="btn" [routerLink]="['/espace-pro/clients', f.id]" data-test="lien-fiche"><app-icone nom="utilisateur" />Fiche de {{ f.nom }}</a>

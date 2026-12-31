@@ -35,6 +35,7 @@ export interface MarqueurPlan {
           <g class="marqueur" [class.non-verifie]="!m.verifie" tabindex="0" role="link"
             [attr.aria-label]="m.libelle + (m.verifie ? ', vérifié' : ', non vérifié') + ', ' + m.commune"
             (click)="ouvrir(m.lien)" (keydown.enter)="ouvrir(m.lien)">
+            <circle [attr.cx]="m.x" [attr.cy]="m.y" r="2.8" class="anneau" />
             <title>{{ m.libelle }} ({{ m.verifie ? 'vérifié' : 'non vérifié' }})</title>
             @if (m.verifie) {
               <circle [attr.cx]="m.x" [attr.cy]="m.y" r="1.5" />
@@ -61,7 +62,7 @@ export interface MarqueurPlan {
   `,
   styles: `
     .plan { margin: 0; }
-    .carte { width: 100%; height: auto; display: block; border: 1px solid var(--bordure); border-radius: 10px; background: #fff; }
+    .carte { width: 100%; height: auto; display: block; border: 1px solid var(--bordure); border-radius: var(--rayon); background: #fff; }
     .fond { fill: var(--vert-clair); }
     .fleuve { fill: none; stroke: #8fb8d8; stroke-width: 2.2; stroke-linecap: round; }
     .nom-fleuve { font-size: 1.8px; fill: #3d6f94; font-style: italic; }
@@ -72,9 +73,11 @@ export interface MarqueurPlan {
     .marqueur { cursor: pointer; outline: none; }
     .marqueur circle, .marqueur rect { fill: var(--vert); stroke: #fff; stroke-width: .5; }
     .marqueur.non-verifie rect { fill: #fff; stroke: var(--ocre-texte); stroke-width: .6; }
-    .marqueur:hover circle, .marqueur:hover rect, .marqueur:focus-visible circle, .marqueur:focus-visible rect { stroke: var(--texte); stroke-width: .8; }
+    .marqueur:hover circle, .marqueur:hover rect { stroke: var(--texte); stroke-width: .8; }
+    .marqueur .anneau { display: none; }
+    .marqueur:focus-visible .anneau { display: inline; fill: none; stroke: var(--vert); stroke-width: 2px; vector-effect: non-scaling-stroke; }
     .gps circle { fill: #1f6fb2; } .gps .halo { fill: #1f6fb2; fill-opacity: .2; }
-    figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; color: var(--gris); margin-top: 6px; align-items: center; }
+    figcaption { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .8125rem; color: var(--gris); margin-top: 6px; align-items: center; }
     .legende { display: inline-flex; gap: 4px; align-items: center; }
     .l-verifie { fill: var(--vert); } .l-non { fill: #fff; stroke: var(--ocre-texte); stroke-width: .5; }
   `,

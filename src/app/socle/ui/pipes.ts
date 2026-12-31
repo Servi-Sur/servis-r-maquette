@@ -3,7 +3,7 @@ import { Devise } from '../evenements';
 import { formatMontant } from '../referentiel/montant';
 import { formatTelephone, masquerTelephone } from '../referentiel/telephone';
 import {
-  formatDate, formatDateCourte, formatDateHeure, formatJour, heureDe, Horodatage, libelleMois,
+  formatDate, formatDateCourte, formatDateHeure, formatHeure, formatJour, Horodatage, libelleMois,
 } from '../temps';
 
 export type FormatDate = 'date' | 'court' | 'dateHeure' | 'jour' | 'heure' | 'mois';
@@ -16,7 +16,7 @@ export class DateFrPipe implements PipeTransform {
       case 'court': return formatDateCourte(h);
       case 'dateHeure': return formatDateHeure(h);
       case 'jour': return formatJour(h);
-      case 'heure': return heureDe(h).replace(':', ' h ');
+      case 'heure': return formatHeure(h);
       case 'mois': return libelleMois(h.slice(0, 7));
       default: return formatDate(h);
     }

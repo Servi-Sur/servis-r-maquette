@@ -99,7 +99,6 @@ const ETAPES: { code: Etape; libelle: string }[] = [
     .accueil { flex: 1; background: linear-gradient(#cfe1d7, #edf4f0); padding: 24px; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
     .heure { margin: 0; font-weight: 700; font-size: 1.6rem; color: var(--texte); align-self: center; }
     .appli-icone { display: grid; justify-items: center; gap: 4px; background: none; border: 0; cursor: pointer; font: inherit; color: var(--texte); min-height: 44px; padding: 4px; border-radius: 12px; }
-    .appli-icone:focus-visible { outline: 3px solid var(--ocre); }
     .consigne { margin-top: auto; align-self: center; font-size: .85rem; color: var(--gris); }
     .lancement { flex: 1; display: grid; place-content: center; justify-items: center; background: #fff; }
     .lancement p { font-weight: 700; color: var(--vert); font-size: 1.3rem; }

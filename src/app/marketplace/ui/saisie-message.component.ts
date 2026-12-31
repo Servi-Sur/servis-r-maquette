@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, ElementRef, inject, input, OnInit, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Brouillons } from '../../socle/brouillons.service';
+import { Hauteur } from '../../socle/ui/hauteur.directive';
 import { Icone } from '../../socle/ui/icone.component';
 import { Retours } from '../../socle/ui/retours.service';
 import { PhotoJointe } from '../modeles';
@@ -27,9 +28,9 @@ const nouvelleCle = () => `m${Date.now().toString(36)}${Math.random().toString(3
 @Component({
   selector: 'app-saisie-message',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, Icone, Photo],
+  imports: [FormsModule, Hauteur, Icone, Photo],
   template: `
-    <form class="saisie" (ngSubmit)="envoyer()" novalidate data-test="saisie-message">
+    <form class="saisie" appHauteur="--hauteur-saisie" (ngSubmit)="envoyer()" novalidate data-test="saisie-message">
       @if (b().photos.length) {
         <ul class="liste-nue apercus" aria-label="Photos à envoyer">
           @for (p of b().photos; track p.id; let i = $index) {
@@ -54,10 +55,10 @@ const nouvelleCle = () => `m${Date.now().toString(36)}${Math.random().toString(3
         <label for="texte-message" class="visuellement-cache">Votre message</label>
         <textarea #champ id="texte-message" name="texte" rows="2" [maxlength]="texteMax" [placeholder]="placeholder()"
           [ngModel]="b().texte" (ngModelChange)="majTexte($event)" (focus)="garderVisible()" data-test="texte-message"></textarea>
-        <button type="submit" class="btn btn-primaire" [disabled]="occupe()" data-test="envoyer-message"><app-icone nom="droite" /><span>Envoyer</span></button>
+        <button type="submit" class="btn btn-primaire" [attr.aria-busy]="occupe()" data-test="envoyer-message"><app-icone nom="droite" /><span>Envoyer</span></button>
       </div>
       <div class="rangee outils">
-        <label class="btn btn-neutre" [class.inactif]="b().photos.length >= photosMax">
+        <label class="btn btn-neutre joindre" [attr.aria-disabled]="b().photos.length >= photosMax || null">
           <app-icone nom="photo" />Joindre une photo
           <input type="file" accept="image/*" multiple class="visuellement-cache" (change)="choisir($event)" [disabled]="b().photos.length >= photosMax" data-test="fichier-photo" />
         </label>
@@ -67,17 +68,19 @@ const nouvelleCle = () => `m${Date.now().toString(36)}${Math.random().toString(3
     </form>
   `,
   styles: `
-    .saisie { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--bordure); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); display: grid; gap: 8px; z-index: 2; }
+    .saisie { position: sticky; bottom: var(--hauteur-bas); background: #fff; border-top: 1px solid var(--bordure); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); display: grid; gap: 8px; z-index: 2; }
     .ligne { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; }
-    textarea { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--bordure); border-radius: 10px; resize: vertical; min-height: 48px; max-height: 40vh; }
+    textarea { min-height: 48px; max-height: 40vh; }
     .apercus { display: flex; gap: 8px; flex-wrap: wrap; }
     .apercus li { position: relative; width: 96px; }
     .retirer { position: absolute; top: 2px; right: 2px; min-width: 44px; min-height: 44px; padding: 0; justify-content: center; background: #fffd; }
     .exemples { display: flex; flex-wrap: wrap; gap: 6px; }
     .exemple img { border-radius: 4px; }
     .outils { gap: 6px; align-items: center; }
-    .inactif { opacity: .5; pointer-events: none; }
+    .joindre:focus-within { outline: 2px solid var(--vert); outline-offset: 2px; }
     @media (max-width: 480px) { .ligne .btn span { display: none; } }
+    /* Écran très bas (téléphone à l'horizontale, zoom) : la saisie suit le fil au lieu de le couvrir. */
+    @media (max-height: 480px) { .saisie { position: static; } }
   `,
 })
 export class SaisieMessage implements OnInit {
@@ -160,7 +163,7 @@ export class SaisieMessage implements OnInit {
 
   /** Clavier mobile : le champ reste visible au-dessus du clavier. */
   protected garderVisible(): void {
-    setTimeout(() => this.champ()?.nativeElement.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 300);
+    setTimeout(() => this.champ()?.nativeElement.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }), 300);
   }
 
   private maj(b: Brouillon): void {

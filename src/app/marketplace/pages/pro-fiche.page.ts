@@ -113,7 +113,7 @@ interface Saisie {
     </div>
   `,
   styles: `.tarif { display: grid; grid-template-columns: 1fr 110px 90px 44px; gap: 8px; align-items: end; }
-    @media (max-width: 520px) { .tarif { grid-template-columns: 1fr 1fr; } .tarif .champ:first-child { grid-column: 1 / -1; } }
+    @media (max-width: 520px) { .tarif { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; } .tarif .champ:first-child { grid-column: 1 / -1; } }
     .galerie { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     @media (min-width: 720px) { .galerie { grid-template-columns: repeat(5, 1fr); } }
     .photo { display: flex; flex-direction: column; gap: 4px; }

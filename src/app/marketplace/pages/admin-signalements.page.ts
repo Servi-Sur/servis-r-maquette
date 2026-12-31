@@ -39,7 +39,7 @@ const STATUTS: Record<Signalement['statut'], { texte: string; ton: string }> = {
                     <span class="gras">{{ typeCible[s.cible.type] }} : {{ titreCible(s) }}</span>
                     <span class="petit">{{ s.motif }} · {{ s.date | dateFr: 'dateHeure' }}</span>
                   </span>
-                  <span class="pile-petite" style="text-align:right">
+                  <span class="pile-petite" style="flex:none;align-items:flex-end;text-align:right">
                     <span class="pastille" [class]="'pastille ' + statuts[s.statut].ton">{{ statuts[s.statut].texte }}</span>
                     @if (s.statut === 'ouvert') {
                       <span class="petit"><app-icone nom="horloge" [taille]="14" /> {{ restant(s) }}</span>
@@ -62,7 +62,7 @@ const STATUTS: Record<Signalement['statut'], { texte: string; ton: string }> = {
             </dl>
             <h3>Contenu signalé</h3>
             @if (avisCible(); as a) {
-              <div class="encart pile-petite">
+              <div class="citation pile-petite">
                 <div class="rangee"><app-etoiles [note]="a.note" /><span class="petit">par {{ comptes.nom(a.clientCompteId) }} sur {{ comptes.nom(a.proCompteId) }}</span></div>
                 <p style="margin:0">« {{ a.commentaire ?? 'sans commentaire' }} »</p>
                 @if (a.retire) { <span class="pastille ton-gris">Avis retiré</span> }
@@ -91,9 +91,8 @@ const STATUTS: Record<Signalement['statut'], { texte: string; ton: string }> = {
       </div>
     </div>
   `,
-  styles: `.dispo { display: grid; gap: 16px; } @media (min-width: 1000px) { .dispo.avec-detail { grid-template-columns: 1fr 1fr; } }
-    .ligne { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-    .choisi { border-color: var(--vert); border-width: 2px; }`,
+  styles: `.dispo { display: grid; gap: 16px; align-items: start; } @media (min-width: 1000px) { .dispo.avec-detail { grid-template-columns: 1fr 1fr; } }
+    .ligne { display: flex; justify-content: space-between; gap: 8px; align-items: center; }`,
 })
 export class AdminSignalementsPage {
   private readonly moderation = inject(Moderation);

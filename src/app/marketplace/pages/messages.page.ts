@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { RouterLink } from '@angular/router';
 import { Comptes } from '../../socle/comptes.service';
 import { Avatar } from '../../socle/ui/avatar.component';
+import { Compteur } from '../../socle/ui/compteur.component';
 import { Icone } from '../../socle/ui/icone.component';
 import { DateFrPipe } from '../../socle/ui/pipes';
 import { apercuMessage, dernierMessage } from '../regles/messagerie';
@@ -12,7 +13,7 @@ import { PreferenceRelance } from '../ui/preference-relance.component';
 @Component({
   selector: 'app-messages',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Avatar, Icone, DateFrPipe, PreferenceRelance],
+  imports: [RouterLink, Avatar, Compteur, Icone, DateFrPipe, PreferenceRelance],
   template: `
     <div class="pile" [class.conteneur]="!estPro()" [class.conteneur-etroit]="!estPro()">
       <h1>Messages</h1>
@@ -37,14 +38,14 @@ import { PreferenceRelance } from '../ui/preference-relance.component';
                   <span class="rangee-espacee"><span class="gras">{{ l.nom }}</span><span class="petit discret">{{ l.date | dateFr: 'court' }}</span></span>
                   <span class="petit apercu">{{ l.apercu }}</span>
                 </span>
-                @if (l.nonLus > 0) { <span class="compteur" data-test="non-lus">{{ l.nonLus }}<span class="visuellement-cache"> non lus</span></span> }
+                <app-compteur [n]="l.nonLus" suffixe="non lus" data-test="non-lus" />
               </a>
             </li>
           }
         </ul>
       }
       <section class="carte pile-petite" aria-labelledby="t-pref">
-        <h2 id="t-pref" style="font-size:1.05rem;margin:0">Relance sur WhatsApp</h2>
+        <h2 id="t-pref" style="font-size:1rem;margin:0">Relance sur WhatsApp</h2>
         <p class="petit" style="margin:0">Après l'acceptation d'une demande, chacun peut relancer l'autre sur WhatsApp. Avant, seulement si la personne relancée l'a autorisé ici.</p>
         <app-preference-relance />
       </section>
@@ -55,8 +56,7 @@ import { PreferenceRelance } from '../ui/preference-relance.component';
     .conv { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; }
     .corps { display: grid; gap: 2px; min-width: 0; }
     .apercu { color: var(--gris); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .non-lue .apercu { color: var(--texte); font-weight: 700; }
-    .compteur { background: var(--ocre); color: #1b2420; border-radius: 999px; font-size: .8rem; font-weight: 700; padding: 2px 8px; }
+    .non-lue .apercu { color: var(--texte); font-weight: 600; }
     .vide-liste { text-align: center; display: grid; gap: 6px; justify-items: center; }
     .vide-liste p { margin: 0; }
   `,

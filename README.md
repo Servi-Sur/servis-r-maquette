@@ -30,6 +30,20 @@ npm run test:e2e              # Playwright : sous-dossier, visite x2, liens Couv
 
 Les tests Playwright utilisent Microsoft Edge installé sur le poste (`PW_CHANNEL=chrome` pour Chrome).
 
+## Travailler avec Claude
+
+Clonez les trois dépôts côte à côte, puis lancez Claude Code dans le dépôt à modifier :
+
+```bash
+git clone https://github.com/Servi-Sur/servis-r-maquette.git
+git clone https://github.com/Servi-Sur/servisur-back.git
+git clone https://github.com/Servi-Sur/servisur-front.git
+cd servis-r-maquette
+claude
+```
+
+Claude lit seul les règles de [`CLAUDE.md`](CLAUDE.md). La maquette fait référence pour l'apparence : un changement se fait d'abord ici, puis dans `servisur-front`.
+
 ## Déployer sur GitHub Pages
 
 1. Créer un dépôt vide sur GitHub, sans README.
@@ -70,6 +84,7 @@ La barre sombre en haut de l'écran appartient à la démo, pas à l'application
 - consulter la boîte d'envoi simulée et le journal des événements. La boîte d'envoi joue le rôle de MessagePit : elle contient les SMS de code (OTP) et les messages WhatsApp ;
 - lancer la visite guidée (11 étapes, moins de 6 minutes) : recherche, discussion avec photo, demande, acceptation et CRM, relance WhatsApp, devis modifié puis accepté en version 2, avis, accès refusé, coupure réseau, modération ;
 - ouvrir la page **Couverture**, qui liste FP1–14, R1–R21 et FA1–17 avec leur statut et des liens directs ;
+- ouvrir la page **Composants** (`#/composants`), qui montre les boutons, champs, tableaux et messages de l'application dans tous leurs états ;
 - ouvrir l'**Aperçu mobile** : la maquette dans un téléphone simulé, avec l'installation de la PWA simulée ;
 - réinitialiser la démo.
 
@@ -104,11 +119,18 @@ src/app/
 - Devis : « Demander une modification » exige un commentaire ; le professionnel crée la version 2 (même numéro) ; l'ancienne reste consultable et ne peut plus être acceptée. Pour un client hors plateforme, le professionnel enregistre la réponse, y compris une demande de modification.
 - Deux onglets ouverts se synchronisent par l'événement `storage` du navigateur.
 
+## Apparence
+
+- Orientation « A. Proche » : fond blanc, formes douces, action verte. Les couleurs, les rayons et les tailles sont des variables de `src/styles.css`, qui contient aussi les boutons, champs, tableaux et messages communs.
+- Les boutons et les champs sont plus petits à la souris qu'au doigt : `--h-commande`, `--h-champ`, `--h-lien` et `--texte-champ`. Au doigt, un bouton se touche sur 44 px au moins.
+- Sur téléphone, le client et le professionnel ont une barre du bas ; « Plus » ouvre tous leurs autres liens. Les liens de chaque rôle sont écrits une seule fois, dans `src/app/shell/menus.service.ts`.
+- Sous 720 px, chaque ligne d'un tableau devient une carte : `data-nom` donne le nom de chaque donnée.
+
 ## Bibliothèques
 
 - Angular seulement, pour l'application.
 - `@playwright/test` (développement uniquement) : vérifier la maquette dans un vrai navigateur, comme demandé, et produire les PNG à partir des SVG.
-- Police Lato (licence OFL, `public/licences/Lato-OFL.txt`), embarquée dans le dépôt.
+- Police Figtree variable (licence OFL, `public/licences/Figtree-OFL.txt`), embarquée dans le dépôt : 20 Ko pour le latin, et 10 Ko de latin étendu chargés seulement si un caractère le demande.
 
 ## Ce qui est simulé
 

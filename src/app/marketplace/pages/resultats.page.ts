@@ -59,7 +59,7 @@ import { BadgeVerification, ReputationComponent } from '../ui/reperes.component'
           @for (r of resultats(); track r.compteId) {
             <li>
               <article class="carte resultat" [attr.aria-labelledby]="'nom-' + r.compteId">
-                <app-avatar [nom]="r.vue.compte.nom" [taille]="52" />
+                <app-avatar [nom]="r.vue.compte.nom" [taille]="44" />
                 <div class="corps">
                   <div class="rangee-espacee">
                     <h2 [id]="'nom-' + r.compteId" class="nom"><a [routerLink]="['/professionnels', r.compteId]">{{ r.vue.compte.nom }}</a></h2>
@@ -82,12 +82,11 @@ import { BadgeVerification, ReputationComponent } from '../ui/reperes.component'
   `,
   styles: `
     .filtres { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .titre-resultats { font-size: 1.15rem; }
-    .bascule { display: flex; gap: 8px; }
-    .bascule [aria-pressed='true'] { background: var(--vert); color: #fff; border-color: var(--vert); }
+    .titre-resultats .discret { font-weight: 400; }
+    .bascule { display: flex; gap: 8px; margin-bottom: 12px; }
     .resultat { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: start; }
     .corps { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-    .nom { font-size: 1.1rem; margin: 0; }
+    .nom { font-size: 1rem; margin: 0; }
     .prox { margin-left: 4px; font-weight: 400; }
     .voir { grid-column: 1 / -1; }
     @media (min-width: 720px) { .resultat { grid-template-columns: auto 1fr auto; align-items: center; } .voir { grid-column: auto; } }

@@ -37,13 +37,14 @@ import { Signaler } from '../ui/signaler.component';
                   <button type="submit" class="btn">Publier ma réponse</button>
                 </form>
               }
-              <app-signaler [cible]="{ type: 'avis', id: a.id }" libelle="cet avis" />
+              <app-signaler class="signaler" [cible]="{ type: 'avis', id: a.id }" libelle="cet avis" />
             </li>
           }
         </ul>
       }
     </div>
   `,
+  styles: `.signaler { display: block; margin-top: 8px; }`,
 })
 export class ProAvisPage {
   private readonly avisService = inject(AvisService);

@@ -24,7 +24,7 @@ import { Crm } from '../services/crm.service';
               <h1>Facture {{ f.numero }}</h1>
               <span class="pastille" [class.ton-vert]="f.encaisseLe" [class.ton-ocre]="!f.encaisseLe"><app-icone [nom]="f.encaisseLe ? 'check' : 'sablier'" [taille]="14" />{{ f.encaisseLe ? 'Encaissée le ' + (f.encaisseLe | dateFr) : 'À encaisser' }}</span>
             </div>
-            <p class="encart encart-bleu petit"><app-icone nom="info" [taille]="16" /> Facture émise le {{ f.emiseLe | dateFr }} : elle ne peut plus être modifiée.
+            <p class="encart encart-bleu petit">Facture émise le {{ f.emiseLe | dateFr }} : elle ne peut plus être modifiée.
               @if (f.devisId) { Elle reprend le <a [routerLink]="['/espace-pro/devis', f.devisId]">devis accepté</a>, sans ressaisie. }</p>
             <section class="carte pile-petite">
               <dl class="details">
@@ -33,14 +33,14 @@ import { Crm } from '../services/crm.service';
                 <dt>Immatriculation</dt><dd>{{ f.emetteur.immatriculation ?? 'aucune (facultative)' }}</dd>
               </dl>
               <div class="tableau-conteneur">
-                <table class="tableau">
-                  <thead><tr><th>Désignation</th><th class="droite">Qté</th><th class="droite">Prix unitaire</th><th class="droite">Montant</th></tr></thead>
-                  <tbody>
+                <table class="tableau" role="table">
+                  <thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Désignation</th><th role="columnheader" scope="col" class="droite">Qté</th><th role="columnheader" scope="col" class="droite">Prix unitaire</th><th role="columnheader" scope="col" class="droite">Montant</th></tr></thead>
+                  <tbody role="rowgroup">
                     @for (l of f.lignes; track $index) {
-                      <tr><td>{{ l.libelle }}</td><td class="droite">{{ l.quantite }}</td><td class="droite nombre">{{ l.prixUnitaire | montant: f.devise }}</td><td class="droite nombre">{{ l.quantite * l.prixUnitaire | montant: f.devise }}</td></tr>
+                      <tr role="row"><td role="cell" data-nom="Désignation">{{ l.libelle }}</td><td role="cell" data-nom="Quantité" class="droite">{{ l.quantite }}</td><td role="cell" data-nom="Prix unitaire" class="droite nombre">{{ l.prixUnitaire | montant: f.devise }}</td><td role="cell" data-nom="Montant" class="droite nombre">{{ l.quantite * l.prixUnitaire | montant: f.devise }}</td></tr>
                     }
                   </tbody>
-                  <tfoot><tr><th colspan="3" class="droite">Total</th><th class="droite nombre">{{ f.total | montant: f.devise }}</th></tr></tfoot>
+                  <tfoot role="rowgroup"><tr role="row"><th role="cell" colspan="3" class="droite">Total</th><th role="cell" class="droite nombre">{{ f.total | montant: f.devise }}</th></tr></tfoot>
                 </table>
               </div>
             </section>

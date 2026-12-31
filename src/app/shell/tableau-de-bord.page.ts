@@ -48,11 +48,11 @@ import { DateFrPipe, MontantPipe } from '../socle/ui/pipes';
         </a>
         <a class="carte carte-lien tuile" routerLink="/espace-pro/revenus">
           <span class="discret petit"><app-icone nom="argent" [taille]="16" /> Encaissé ce mois-ci</span>
-          @for (d of devises; track d) { <span class="montant nombre">{{ encaisseMois()[d] | montant: d }}</span> }
+          <span class="montants">@for (d of devises; track d) { <span class="montant nombre">{{ encaisseMois()[d] | montant: d }}</span> }</span>
         </a>
       </div>
 
-      <div class="grille grille-2">
+      <div class="grille grille-2 en-haut">
         <section class="carte" aria-labelledby="t-dem">
           <div class="rangee-espacee"><h2 id="t-dem">Demandes à traiter</h2><a routerLink="/espace-pro/demandes" class="petit">Toutes les demandes</a></div>
           @if (demandesEnAttente().length === 0) { <p class="discret">Aucune demande en attente.</p> }
@@ -77,8 +77,9 @@ import { DateFrPipe, MontantPipe } from '../socle/ui/pipes';
     </div>
   `,
   styles: `.tuile { display: flex; flex-direction: column; gap: 4px; }
-    .chiffre { font-size: 2rem; font-weight: 700; color: var(--vert); line-height: 1.1; }
-    .montant { font-size: 1.1rem; font-weight: 700; color: var(--vert); }`,
+    .chiffre { font-size: 1.375rem; font-weight: 600; color: var(--vert); line-height: 1.1; }
+    .montants { display: flex; flex-wrap: wrap; gap: 0 12px; }
+    .montant { font-size: 1rem; font-weight: 600; color: var(--vert); line-height: 1.5; }`,
 })
 export class TableauDeBordPage {
   protected readonly comptes = inject(Comptes);

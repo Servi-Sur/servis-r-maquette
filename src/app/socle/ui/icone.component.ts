@@ -55,14 +55,14 @@ const TRACES: Record<string, string> = {
   selector: 'app-icone',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<svg viewBox="0 0 24 24" [attr.width]="taille()" [attr.height]="taille()" aria-hidden="true" focusable="false"
-    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" [class.plein]="plein()">
+    fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" [class.plein]="plein()">
     <path [attr.d]="trace()" [attr.fill]="plein() ? 'currentColor' : 'none'" />
   </svg>`,
-  styles: `:host { display: inline-flex; flex: none; line-height: 0; }`,
+  styles: `:host { display: inline-flex; flex: none; line-height: 0; vertical-align: -.2em; }`,
 })
 export class Icone {
   readonly nom = input.required<string>();
-  readonly taille = input(20);
+  readonly taille = input(18);
   readonly plein = input(false);
   protected readonly trace = computed(() => TRACES[this.nom()] ?? TRACES['info']);
 }

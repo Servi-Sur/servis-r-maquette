@@ -137,8 +137,13 @@ export function formatJour(h: Horodatage): string {
   return `${JOURS[d.getDay()]} ${d.getDate()} ${MOIS[d.getMonth()]}`;
 }
 
+/** « 10 h 00 », avec des espaces insécables : l'heure ne se coupe pas en fin de ligne. */
+export function formatHeure(h: Horodatage): string {
+  return heureDe(h).replace(':', '\u00a0h\u00a0');
+}
+
 export function formatDateHeure(h: Horodatage): string {
-  return `${formatDate(h)} à ${heureDe(h).replace(':', ' h ')}`;
+  return `${formatDate(h)} à ${formatHeure(h)}`;
 }
 
 export function libelleMois(cleMois: string): string {

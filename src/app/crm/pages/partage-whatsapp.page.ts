@@ -22,7 +22,7 @@ import { Crm } from '../services/crm.service';
         <app-acces-refuse [message]="p.raison" retour="/espace-pro/devis" />
       } @else {
         <div class="pile">
-          <a class="btn-lien" [routerLink]="retour()"><app-icone nom="gauche" [taille]="16" />Retour au document</a>
+          <a class="btn btn-lien" [routerLink]="retour()"><app-icone nom="gauche" [taille]="16" />Retour au document</a>
           <h1>Partager sur WhatsApp</h1>
           <p class="encart encart-bleu">Maquette : WhatsApp ne s'ouvre pas et les numéros sont fictifs. L'écran ci-dessous simule la conversation du client.</p>
 

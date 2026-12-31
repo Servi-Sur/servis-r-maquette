@@ -1,38 +1,84 @@
-/* Servisûr, maquette. Une seule police (Lato, licence OFL), embarquée. */
+/* Servisûr, maquette. Une seule police (Figtree variable, licence OFL), embarquée. */
 @font-face {
-  font-family: 'Lato';
-  src: url('./fonts/lato-400.woff2') format('woff2');
-  font-weight: 400;
+  font-family: 'Figtree';
+  src: url('./fonts/figtree-latin-ext-wght-normal.woff2') format('woff2');
+  font-weight: 300 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Lato';
-  src: url('./fonts/lato-700.woff2') format('woff2');
-  font-weight: 700;
+  font-family: 'Figtree';
+  src: url('./fonts/figtree-latin-wght-normal.woff2') format('woff2');
+  font-weight: 300 900;
   font-style: normal;
   font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122,
+    U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
+/* Orientation « A. Proche ». Les rôles et les valeurs viennent des règles de design du projet. */
 :root {
+  /* Action et sélection */
   --vert: #1d5b47;
-  --vert-fonce: #154536;
-  --vert-clair: #edf4f0;
+  --vert-fonce: #174a3a;
+  --vert-appui: #113a2d;
+  --vert-clair: #e9f1ec;
   --vert-moyen: #cfe1d7;
+  /* Accents : étoiles et logo, jamais du texte */
   --ocre: #de8f2b;
-  --ocre-texte: #8a4f08;
-  --ocre-clair: #fbf0e1;
-  --gris: #5f6b66;
+  --compteur: #f2a93b;
+  /* Textes, fonds et contours */
+  --texte: #16211c;
+  --gris: #4f5c56;
   --gris-clair: #f4f6f5;
-  --bordure: #d3ddd8;
-  --texte: #1b2420;
+  --bordure: #e3e8e5;
+  --bordure-champ: #8a9790;
   --rouge: #b42318;
+  /* Statuts et messages : fond, puis texte */
+  --vert-statut-clair: #e4f2e9;
+  --vert-statut: #17613d;
+  --ocre-clair: #fbeed9;
+  --ocre-texte: #7a4506;
   --rouge-clair: #fdecea;
+  --rouge-statut: #9c1c13;
+  --gris-statut-clair: #ecefed;
+  --gris-statut: #46524d;
   --bleu: #1f4e79;
   --bleu-clair: #e8f0f8;
+  /* Formes */
   --rayon: 8px;
+  --rayon-bloc: 12px;
+  /* Proportions : au doigt par défaut, resserrées à la souris (voir plus bas). */
+  --h-commande: 40px;
+  --h-champ: 42px;
+  --h-lien: 44px;
+  --texte-champ: 1rem;
+  --ombre: 0 0 0 1px rgba(22, 33, 28, 0.07), 0 1px 3px rgba(22, 33, 28, 0.07);
+  /* Barre de démo */
   --demo: #23282b;
   --hauteur-barre: 48px;
+  /* Hauteurs des barres fixes, mesurées par la directive appHauteur */
+  --hauteur-demo: 0px;
+  --hauteur-bas: 0px;
+  --hauteur-visite: 0px;
+  --hauteur-saisie: 0px;
+  /* Icônes posées par la feuille de style (les autres sont dans icone.component.ts) */
+  --icone-attention: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4l9 16H3z M12 10v4 M12 17.5v.5'/%3E%3C/svg%3E");
+  --icone-info: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 11v6 M12 7.5v.5'/%3E%3C/svg%3E");
+  --icone-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+  --icone-reseau-coupe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9a15 15 0 0 1 6-3.4 M22 9a15 15 0 0 0-9-3.9 M5 12.5a10 10 0 0 1 4-2.3 M19 12.5a10 10 0 0 0-2.3-1.6 M8.5 16a5 5 0 0 1 7 0 M12 19.5v.5 M3 3l18 18'/%3E%3C/svg%3E");
+  --icone-bas: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6l6-6'/%3E%3C/svg%3E");
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  :root {
+    --h-commande: 34px;
+    --h-champ: 36px;
+    --h-lien: 34px;
+    --texte-champ: 0.875rem;
+  }
 }
 
 *,
@@ -43,34 +89,57 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  /* Un élément atteint au clavier ne se cache jamais sous une barre fixe. */
+  scroll-padding: calc(var(--hauteur-demo) + 12px) 0 calc(var(--hauteur-bas) + var(--hauteur-visite) + var(--hauteur-saisie) + 12px);
 }
 
 body {
   margin: 0;
-  font-family: 'Lato', system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.5;
+  font-family: 'Figtree', system-ui, sans-serif;
+  font-size: 0.9375rem;
+  line-height: 1.45;
   color: var(--texte);
   background: #fff;
+  overflow-wrap: break-word;
+  /* La fin d'une page passe au-dessus de la barre du bas. */
+  padding-bottom: var(--hauteur-bas);
 }
 
 h1, h2, h3, h4 {
   line-height: 1.25;
-  margin: 0 0 0.5em;
-  font-weight: 700;
+  margin: 0 0 8px;
+  font-weight: 600;
 }
-h1 { font-size: 1.5rem; }
-h2 { font-size: 1.2rem; }
-h3 { font-size: 1.05rem; }
-p { margin: 0 0 0.75em; }
+h1 { font-size: 1.25rem; letter-spacing: -0.01em; }
+h2 { font-size: 1rem; }
+h3 { font-size: 0.9375rem; margin-bottom: 4px; }
+@media (min-width: 720px) {
+  h1 { font-size: 1.5rem; line-height: 1.2; }
+  h2 { font-size: 1.0625rem; }
+}
+p { margin: 0 0 8px; }
 
-a {
+/* :where() laisse la priorité aux liens habillés en bouton, en carte ou en menu. */
+:where(a) {
   color: var(--vert);
+  text-underline-offset: 3px;
+}
+:where(a:visited) {
+  color: #5b3f7a;
+}
+:where(a:hover) {
+  color: var(--vert-appui);
+  text-decoration-thickness: 2px;
 }
 
-:focus-visible {
-  outline: 3px solid var(--ocre);
+:focus-visible,
+.est-focus {
+  outline: 2px solid var(--vert);
   outline-offset: 2px;
+}
+.sur-fond-sombre :focus-visible,
+.sur-fond-sombre .est-focus {
+  outline-color: #fff;
 }
 
 img, svg {
@@ -101,9 +170,15 @@ img, svg {
 /* ---------- Mise en page ---------- */
 .conteneur {
   width: 100%;
-  max-width: 1120px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 16px;
+}
+@media (min-width: 720px) {
+  .conteneur { padding: 24px; }
+}
+@media (min-width: 1024px) {
+  .conteneur { padding: 24px 32px; }
 }
 .conteneur-etroit {
   max-width: 720px;
@@ -127,18 +202,27 @@ img, svg {
   align-items: center;
   justify-content: space-between;
 }
+.rangee-espacee > :is(h1, h2, h3) { margin-bottom: 0; }
+.carte > .rangee-espacee:has(> h2) { margin-bottom: 8px; }
 .grille {
   display: grid;
   gap: 16px;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Quatre chiffres clés : deux par ligne dès 340 px, sinon ils repoussent le contenu hors de l'écran. */
+@media (min-width: 340px) {
+  .grille-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
 @media (min-width: 720px) {
   .grille-2 { grid-template-columns: repeat(2, 1fr); }
   .grille-3 { grid-template-columns: repeat(3, 1fr); }
-  .grille-4 { grid-template-columns: repeat(2, 1fr); }
 }
 @media (min-width: 1100px) {
-  .grille-4 { grid-template-columns: repeat(4, 1fr); }
+  .grille-4 { grid-template-columns: repeat(4, 1fr); gap: 12px; }
+}
+/* Deux blocs de longueur différente : le plus court garde sa hauteur au lieu de s'étirer sur du vide. */
+.en-haut {
+  align-items: start;
 }
 .discret {
   color: var(--gris);
@@ -146,8 +230,10 @@ img, svg {
 .petit {
   font-size: 0.875rem;
 }
-.gras {
-  font-weight: 700;
+.gras,
+strong,
+b {
+  font-weight: 600;
 }
 .centre {
   text-align: center;
@@ -158,62 +244,121 @@ img, svg {
 }
 
 /* ---------- Boutons ---------- */
+/* Les classes est-survole, est-appuye et est-focus figent un état : seule la page « Composants » s'en sert. */
 .btn {
+  --fond: #fff;
+  --fond-survol: #f1f4f2;
+  --fond-appui: #e3e8e5;
+  --contour: var(--bordure-champ);
+  --encre: var(--texte);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
-  padding: 8px 16px;
+  position: relative;
+  min-height: var(--h-commande);
+  padding: 4px 14px;
   border-radius: var(--rayon);
-  border: 1px solid var(--vert);
-  background: #fff;
-  color: var(--vert);
+  border: 1px solid var(--contour);
+  background: var(--fond);
+  color: var(--encre);
   font: inherit;
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
-  line-height: 1.2;
+  line-height: 1.25;
   text-align: center;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
-.btn:hover {
-  background: var(--vert-clair);
+/* Au doigt, le bouton se voit sur 40 px et se touche sur 44. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .btn::after { content: ''; position: absolute; inset: -3px 0; }
+}
+.btn > app-icone { margin-left: -2px; }
+@media (hover: hover) {
+  .btn:hover { background: var(--fond-survol); }
+}
+.btn.est-survole {
+  background: var(--fond-survol);
+}
+.btn:active,
+.btn.est-appuye {
+  background: var(--fond-appui);
 }
 .btn-primaire {
-  background: var(--vert);
-  color: #fff;
-}
-.btn-primaire:hover {
-  background: var(--vert-fonce);
-}
-.btn-danger {
-  border-color: var(--rouge);
-  color: var(--rouge);
-}
-.btn-danger:hover {
-  background: var(--rouge-clair);
-}
-.btn-danger.btn-plein {
-  background: var(--rouge);
-  color: #fff;
-}
-.btn-neutre {
-  border-color: var(--bordure);
-  color: var(--texte);
+  --fond: var(--vert);
+  --fond-survol: var(--vert-fonce);
+  --fond-appui: var(--vert-appui);
+  --contour: transparent;
+  --encre: #fff;
 }
 .btn-lien {
-  border-color: transparent;
-  background: transparent;
-  padding-left: 8px;
-  padding-right: 8px;
+  --fond: transparent;
+  --fond-survol: #eef1ef;
+  --fond-appui: #e0e5e2;
+  --contour: transparent;
+  --encre: var(--vert);
+  padding-left: 10px;
+  padding-right: 10px;
+}
+.btn-danger {
+  --fond-survol: var(--rouge-clair);
+  --fond-appui: #f9d5d1;
+  --contour: var(--rouge);
+  --encre: var(--rouge);
+}
+.btn-danger.btn-plein {
+  --fond: var(--rouge);
+  --fond-survol: #981b12;
+  --fond-appui: #7a140d;
+  --contour: transparent;
+  --encre: #fff;
 }
 .btn-bloc {
   width: 100%;
 }
+/* Choix actif d'un groupe de boutons : fond teinté, contour et graisse, sans devenir un bouton principal. */
+.btn[aria-pressed='true'] {
+  --fond: var(--vert-clair);
+  --fond-survol: var(--vert-clair);
+  --contour: var(--vert);
+  --encre: var(--vert);
+}
 .btn[disabled],
 .btn[aria-disabled='true'] {
-  opacity: 0.55;
+  --fond: #e6eae8;
+  --fond-survol: #e6eae8;
+  --fond-appui: #e6eae8;
+  --contour: transparent;
+  --encre: #5f6b66;
   cursor: not-allowed;
+}
+.btn-lien[disabled],
+.btn-lien[aria-disabled='true'] {
+  --fond: transparent;
+  --fond-survol: transparent;
+  --fond-appui: transparent;
+}
+/* En cours : le composant refuse lui-même un second envoi. */
+.btn[aria-busy='true'] {
+  cursor: progress;
+}
+.btn[aria-busy='true']::before {
+  content: '';
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: tourner 0.8s linear infinite;
+}
+.btn[aria-busy='true'] > app-icone {
+  display: none;
+}
+@keyframes tourner {
+  to { transform: rotate(360deg); }
 }
 
 /* ---------- Formulaires ---------- */
@@ -221,16 +366,19 @@ img, svg {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
-.champ > label,
+.champ > label:not(.case),
 .champ > .etiquette,
 fieldset > legend {
-  font-weight: 700;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 .aide {
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: var(--gris);
 }
+input:not([type]),
 input[type='text'],
 input[type='tel'],
 input[type='email'],
@@ -242,52 +390,187 @@ input[type='time'],
 select,
 textarea {
   font: inherit;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid #9aa8a1;
+  font-size: var(--texte-champ);
+  min-height: var(--h-champ);
+  padding: 6px 10px;
+  border: 1px solid var(--bordure-champ);
   border-radius: var(--rayon);
   background: #fff;
   color: var(--texte);
   width: 100%;
+  min-width: 0;
+}
+::placeholder {
+  color: var(--gris);
+  opacity: 1;
 }
 textarea {
-  min-height: 96px;
+  min-height: 80px;
   resize: vertical;
 }
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background: #eef1ef;
+  color: var(--gris);
+  opacity: 1;
+  cursor: not-allowed;
+}
+input[type='file'] {
+  font-size: 0.875rem;
+  max-width: 100%;
+}
+input[type='file']::file-selector-button {
+  min-height: var(--h-commande);
+  margin-right: 12px;
+  padding: 4px 14px;
+  border: 1px solid var(--bordure-champ);
+  border-radius: var(--rayon);
+  background: #fff;
+  color: var(--texte);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+/* Contour d'erreur de 2 px : le second pixel est une ombre intérieure, le champ ne bouge pas. */
 input[aria-invalid='true'],
 select[aria-invalid='true'],
 textarea[aria-invalid='true'] {
   border-color: var(--rouge);
-  border-width: 2px;
+  box-shadow: inset 0 0 0 1px var(--rouge);
 }
 .erreur {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
   color: var(--rouge);
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 .erreur::before {
-  content: '! ';
+  content: '';
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  background: currentColor;
+  mask: var(--icone-attention) center / contain no-repeat;
 }
+
+/* Liste déroulante : l'élément du navigateur, avec un chevron dessiné. */
+.champ select {
+  appearance: none;
+  padding-right: 32px;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2316211c' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6l6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 16px;
+}
+/* Sur ordinateur, la liste ouverte est habillée aussi. Ailleurs, celle du système reste. */
+@supports (appearance: base-select) {
+  @media (hover: hover) and (pointer: fine) {
+    .champ select,
+    .champ select::picker(select) {
+      appearance: base-select;
+    }
+    .champ select {
+      align-items: center;
+    }
+    .champ select::picker-icon {
+      display: none;
+    }
+    .champ select::picker(select) {
+      margin: 6px 0;
+      padding: 4px;
+      max-height: 340px;
+      min-width: anchor-size(width);
+      border: 1px solid var(--bordure);
+      border-radius: var(--rayon);
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(22, 33, 28, 0.12);
+    }
+    .champ select option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 32px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .champ select option::checkmark {
+      content: '';
+      order: 1;
+      margin-left: auto;
+      width: 18px;
+      height: 18px;
+      background: var(--vert);
+      mask: var(--icone-check) center / contain no-repeat;
+    }
+    .champ select option:hover {
+      background: #f1f4f2;
+    }
+    .champ select option:checked {
+      background: var(--vert-clair);
+      font-weight: 600;
+    }
+    .champ select option:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+}
+
 fieldset {
   border: 1px solid var(--bordure);
-  border-radius: var(--rayon);
-  padding: 12px 16px 16px;
+  border-radius: var(--rayon-bloc);
+  padding: 4px 14px 8px;
   margin: 0;
+  min-width: 0;
+}
+
+/* Cases et boutons radio : 20 px visibles, le libellé rend toute la ligne cliquable. */
+:where(input[type='checkbox'], input[type='radio']) {
+  appearance: none;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--bordure-champ);
+  border-radius: 5px;
+  background: #fff center / 100% no-repeat;
+  cursor: pointer;
+}
+:where(input[type='radio']) {
+  border-radius: 50%;
+}
+:where(input[type='checkbox']:checked) {
+  border-color: var(--vert);
+  background-color: var(--vert);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 12.5l3.7 3.7L17.5 8.5'/%3E%3C/svg%3E");
+}
+:where(input[type='radio']:checked) {
+  border-color: var(--vert);
+  background-image: radial-gradient(circle, var(--vert) 0 5px, transparent 5.5px);
+}
+:where(input[type='checkbox'], input[type='radio']):disabled {
+  border-color: var(--bordure);
+  cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  :where(input[type='checkbox'], input[type='radio']) { appearance: auto; }
 }
 .case {
   display: flex;
-  gap: 12px;
+  gap: 10px;
   align-items: flex-start;
-  min-height: 44px;
-  padding: 6px 0;
+  min-height: var(--h-lien);
+  padding: calc((var(--h-lien) - 1.3125rem) / 2) 0;
   cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
-.case input {
-  width: 24px;
-  height: 24px;
-  margin: 0;
-  flex: none;
-  accent-color: var(--vert);
+.case > input {
+  margin-top: 1px;
 }
 .cases {
   display: grid;
@@ -298,35 +581,82 @@ fieldset {
 /* ---------- Blocs ---------- */
 .carte {
   border: 1px solid var(--bordure);
-  border-radius: 10px;
-  padding: 16px;
+  border-radius: var(--rayon-bloc);
+  padding: 14px 16px;
   background: #fff;
 }
+/* Le dernier élément n'ajoute pas sa marge à celle du bloc : c'était l'espace vide en bas des cartes. */
+:is(.carte, .encart, .citation, .vide, fieldset, .corps) > :last-child {
+  margin-bottom: 0;
+}
+/* Une carte cliquable porte l'ombre, sans contour visible (il reste transparent pour les contrastes forcés). */
 .carte-lien {
   display: block;
-  color: inherit;
+  border-color: transparent;
+  box-shadow: var(--ombre);
+  color: var(--texte);
   text-decoration: none;
+  transition: background-color 0.15s, box-shadow 0.15s;
 }
-.carte-lien:hover {
-  border-color: var(--vert);
+@media (hover: hover) {
+  .carte-lien:hover { background: var(--gris-clair); }
 }
-.encart {
-  border-radius: 10px;
-  padding: 12px 16px;
+.carte-lien:active {
+  background: #e3e8e5;
+}
+.carte-lien.choisi {
   background: var(--vert-clair);
-  border-left: 4px solid var(--vert);
+  box-shadow: inset 0 0 0 2px var(--vert);
+}
+.carte-lien[disabled] {
+  background: var(--gris-clair);
+  box-shadow: none;
+  color: var(--gris);
+  cursor: not-allowed;
+}
+
+/* Encarts et messages : fond teinté et icône. Le texte reste foncé, le ton porte l'icône. */
+.encart {
+  --ton: var(--vert-statut);
+  --icone: var(--icone-check);
+  position: relative;
+  padding: 10px 14px 10px 40px;
+  border-radius: var(--rayon);
+  background: var(--vert-statut-clair);
+}
+.encart::before {
+  content: '';
+  position: absolute;
+  left: 13px;
+  top: 11px;
+  width: 18px;
+  height: 18px;
+  background: var(--ton);
+  mask: var(--icone) center / contain no-repeat;
 }
 .encart-ocre {
+  --ton: var(--ocre-texte);
+  --icone: var(--icone-attention);
   background: var(--ocre-clair);
-  border-left-color: var(--ocre);
 }
 .encart-rouge {
+  --ton: var(--rouge-statut);
+  --icone: var(--icone-attention);
   background: var(--rouge-clair);
-  border-left-color: var(--rouge);
 }
 .encart-bleu {
+  --ton: var(--bleu);
+  --icone: var(--icone-info);
   background: var(--bleu-clair);
-  border-left-color: var(--bleu);
+}
+.encart-reseau {
+  --icone: var(--icone-reseau-coupe);
+}
+/* Texte repris d'une autre personne : réponse à un avis, contenu signalé. */
+.citation {
+  padding: 8px 12px;
+  border-radius: var(--rayon);
+  background: var(--gris-clair);
 }
 .titre-page {
   display: flex;
@@ -340,15 +670,42 @@ fieldset {
   margin: 0;
 }
 .fil {
-  font-size: 0.9rem;
+  font-size: 0.875rem;
   margin-bottom: 8px;
 }
 .vide {
   text-align: center;
-  padding: 32px 16px;
+  padding: 20px 16px;
   color: var(--gris);
-  border: 1px dashed var(--bordure);
-  border-radius: 10px;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-bloc);
+}
+.vide strong {
+  color: var(--texte);
+}
+summary {
+  cursor: pointer;
+}
+@media (max-width: 1023px), (pointer: coarse) {
+  summary {
+    padding-block: 12px;
+  }
+  /* La zone touchable du titre remplace la marge de la carte, elle ne s'y ajoute pas. */
+  .carte > summary {
+    margin-top: -12px;
+  }
+  .carte:not([open]) > summary {
+    margin-bottom: -12px;
+  }
+}
+/* Dans un lien, les lignes d'un résumé sont des « span » : sans cela, elles se suivraient sans espace. */
+span.pile-petite {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+span.pile-petite > * + * {
+  margin-top: 3px;
 }
 .liste-nue {
   list-style: none;
@@ -356,17 +713,27 @@ fieldset {
   padding: 0;
 }
 .liste-lignes > li {
-  padding: 12px 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--bordure);
+}
+/* Dans une carte, la première et la dernière ligne s'appuient sur la marge du bloc. */
+.carte > .liste-lignes > li:first-child {
+  padding-top: 4px;
+}
+.carte > .liste-lignes > li:last-child {
+  padding-bottom: 0;
 }
 .liste-lignes > li:last-child {
   border-bottom: 0;
 }
 dl.details {
   display: grid;
-  grid-template-columns: max-content 1fr;
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: 6px 16px;
   margin: 0;
+}
+dl.details + * {
+  margin-top: 12px;
 }
 dl.details dt {
   color: var(--gris);
@@ -375,83 +742,208 @@ dl.details dd {
   margin: 0;
 }
 
+/* Pages communes à la marketplace et à l'espace : dans l'espace, la mise en page donne déjà les marges et l'alignement. */
+app-layout-espace .principal .conteneur {
+  margin: 0;
+  padding: 0;
+}
+
 /* Pastilles de statut : toujours un texte et un pictogramme, jamais la couleur seule. */
 .pastille {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 2px 10px 2px 8px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 700;
-  border: 1px solid transparent;
-  white-space: nowrap;
+  gap: 5px;
+  padding: 1px 8px 1px 6px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
 }
-.ton-vert { background: var(--vert-clair); color: var(--vert-fonce); border-color: var(--vert-moyen); }
-.ton-ocre { background: var(--ocre-clair); color: var(--ocre-texte); border-color: #efd2a8; }
-.ton-rouge { background: var(--rouge-clair); color: var(--rouge); border-color: #f5c2bd; }
-.ton-gris { background: var(--gris-clair); color: #46524d; border-color: var(--bordure); }
-.ton-bleu { background: var(--bleu-clair); color: var(--bleu); border-color: #c6d7ea; }
+/* Dans une ligne étroite, c'est le texte voisin qui passe à la ligne, pas le statut qui se resserre. */
+.pastille,
+app-statut-prestation,
+app-statut-devis {
+  flex: none;
+  max-width: 100%;
+}
+.ton-vert { background: var(--vert-statut-clair); color: var(--vert-statut); }
+.ton-ocre { background: var(--ocre-clair); color: var(--ocre-texte); }
+.ton-rouge { background: var(--rouge-clair); color: var(--rouge-statut); }
+.ton-gris { background: var(--gris-statut-clair); color: var(--gris-statut); }
+.ton-bleu { background: var(--bleu-clair); color: var(--bleu); }
 
-/* Tableaux */
+/* ---------- Tableaux ---------- */
 .tableau-conteneur {
   overflow-x: auto;
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-bloc);
+  background: #fff;
 }
 table.tableau {
   width: 100%;
   border-collapse: collapse;
+  font-size: 0.875rem;
 }
 .tableau th,
 .tableau td {
+  height: 40px;
+  padding: 4px 14px;
   text-align: left;
-  padding: 10px 8px;
-  border-bottom: 1px solid var(--bordure);
-  vertical-align: top;
+  vertical-align: middle;
 }
-.tableau th {
-  font-size: 0.85rem;
+.tableau tr + tr,
+.tableau tbody tr,
+.tableau tfoot tr {
+  border-top: 1px solid var(--bordure);
+}
+.tableau thead th {
+  height: 34px;
+  background: var(--gris-clair);
+  font-size: 0.8125rem;
+  font-weight: 500;
   color: var(--gris);
-  font-weight: 700;
+}
+.tableau tfoot th {
+  font-weight: 600;
 }
 .tableau .droite {
   text-align: right;
+}
+.tableau .nombre {
+  font-weight: 500;
+}
+@media (hover: hover) {
+  .tableau tbody tr:hover { background: var(--gris-clair); }
+}
+/*
+ * Sous 720 px, chaque ligne devient une carte. data-nom donne le nom de la donnée. Les rôles ARIA écrits dans les pages
+ * gardent la structure du tableau, que « display: block » ferait perdre à certains lecteurs d'écran.
+ */
+@media screen and (max-width: 719px) {
+  .tableau-conteneur {
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+  table.tableau,
+  .tableau tbody,
+  .tableau tfoot,
+  .tableau tr,
+  .tableau tbody td {
+    display: block;
+  }
+  .tableau thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .tableau tbody tr {
+    margin-bottom: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon-bloc);
+    background: #fff;
+  }
+  .carte .tableau tbody tr {
+    border-radius: var(--rayon);
+  }
+  .tableau tbody td,
+  .tableau tbody td.droite {
+    position: relative;
+    height: auto;
+    min-height: 26px;
+    padding: 3px 0 3px 38%;
+    text-align: left;
+  }
+  .tableau tbody td::before {
+    content: attr(data-nom);
+    content: attr(data-nom) / '';
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 36%;
+    font-size: 0.8125rem;
+    color: var(--gris);
+  }
+  .tableau tfoot tr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 0 14px;
+    border: 0;
+  }
+  .tableau tfoot th {
+    height: auto;
+    padding: 6px 0;
+  }
+}
+
+.tableau-conteneur + .aide {
+  margin-top: 8px;
 }
 
 /* Onglets */
 .onglets {
   display: flex;
+  flex-wrap: wrap;
   gap: 4px;
-  border-bottom: 1px solid var(--bordure);
   margin-bottom: 16px;
-  overflow-x: auto;
 }
 .onglets button,
 .onglets a {
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  background: none;
-  font: inherit;
-  font-weight: 700;
-  color: var(--gris);
-  cursor: pointer;
-  text-decoration: none;
-  white-space: nowrap;
   display: inline-flex;
   align-items: center;
+  min-height: var(--h-lien);
+  padding: 4px 12px;
+  border: 0;
+  border-radius: var(--rayon);
+  background: none;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--texte);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 0.15s, color 0.15s;
+}
+@media (hover: hover) {
+  .onglets button:hover,
+  .onglets a:hover { background: var(--gris-clair); }
 }
 .onglets [aria-selected='true'],
 .onglets .actif {
+  background: var(--vert-clair);
   color: var(--vert);
-  border-bottom-color: var(--vert);
+  font-weight: 600;
+}
+
+/* Forme grise à la taille du contenu, pendant un chargement */
+.attente-forme {
+  display: block;
+  height: 12px;
+  border-radius: 4px;
+  background: var(--bordure);
 }
 
 /* Mise en évidence pendant la visite guidée et après une création automatique */
 .surligne {
   outline: 3px solid var(--ocre);
   outline-offset: 3px;
-  border-radius: 10px;
+  border-radius: var(--rayon);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ---------- Impression : seul le document est imprimé ---------- */
@@ -460,12 +952,15 @@ table.tableau {
   app-barre-demo,
   app-visite,
   app-retours,
-  header,
+  app-barre-bas,
+  app-layout-public > .entete,
+  app-layout-espace .haut,
   nav,
   aside {
     display: none !important;
   }
   body {
+    padding-bottom: 0;
     font-size: 12pt;
   }
   .conteneur {

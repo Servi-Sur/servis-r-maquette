@@ -77,7 +77,7 @@ import { Signaler } from '../ui/signaler.component';
   `,
   styles: `
     .tete { display: flex; gap: 12px; align-items: center; }
-    .actions { gap: 8px; }
+    .actions { gap: 8px; margin-bottom: 8px; }
     .securite { border-top: 1px solid var(--bordure); padding-top: 8px; gap: 8px; align-items: center; }
     .fil-ariane { margin: 0; }
   `,

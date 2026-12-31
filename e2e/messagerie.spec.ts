@@ -168,6 +168,7 @@ test('une demande envoyée sans discussion préalable fonctionne aussi', async (
 
 test('un message écrit réseau coupé part une seule fois au retour du réseau', async ({ page }) => {
   await ouvrirPropre(page, '#/messages/conv-cli-1-pro-b');
+  await expect(page.getByTestId('message').first()).toBeVisible();
   const avant = await page.getByTestId('message').count();
   await page.getByTestId('bouton-reseau').click();
   await page.getByTestId('texte-message').fill("Mercredi 9 h, c'est parfait.");

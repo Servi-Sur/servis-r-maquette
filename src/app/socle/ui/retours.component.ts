@@ -12,7 +12,7 @@ const ICONES = { succes: 'check', info: 'info', attente: 'sablier', erreur: 'att
   template: `
     <div class="messages" aria-live="polite" role="status">
       @for (m of retours.messages(); track m.id) {
-        <div class="message" [class]="'message ' + m.genre">
+        <div class="message" [class]="'message ' + (m.genre === 'erreur' ? 'erreur-message' : m.genre)">
           <app-icone [nom]="icones[m.genre]" />
           <span>{{ m.texte }}</span>
           <button type="button" class="btn btn-lien fermer" (click)="retours.fermer(m.id)" aria-label="Fermer le message">
@@ -34,18 +34,19 @@ const ICONES = { succes: 'check', info: 'info', attente: 'sablier', erreur: 'att
     </dialog>
   `,
   styles: `
-    .messages { position: fixed; left: 50%; transform: translateX(-50%); bottom: 16px; z-index: 60; width: min(560px, calc(100% - 24px));
+    .messages { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + var(--hauteur-bas)); z-index: 60; width: min(560px, calc(100% - 24px));
       display: flex; flex-direction: column; gap: 8px; }
-    .message { display: flex; gap: 10px; align-items: center; padding: 8px 8px 8px 14px; border-radius: 8px; background: #fff;
-      border: 1px solid var(--bordure); border-left-width: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.12); }
-    .message span { flex: 1; }
-    .succes { border-left-color: var(--vert); }
-    .info { border-left-color: var(--bleu); }
-    .attente { border-left-color: var(--ocre); background: var(--ocre-clair); }
-    .erreur { border-left-color: var(--rouge); background: var(--rouge-clair); }
-    .fermer { min-height: 44px; min-width: 44px; }
-    .dialogue { border: 1px solid var(--bordure); border-radius: 12px; padding: 20px; width: min(460px, calc(100% - 24px)); }
-    .dialogue::backdrop { background: rgba(20, 30, 25, .45); }
+    .message { display: flex; gap: 10px; align-items: center; padding: 6px 6px 6px 14px; border-radius: var(--rayon); font-size: .875rem;
+      background: var(--vert-statut-clair); box-shadow: 0 8px 24px rgba(22, 33, 28, .12); }
+    .message > app-icone { color: var(--vert-statut); }
+    .message > span { flex: 1; min-width: 0; }
+    .info { background: var(--bleu-clair); } .info > app-icone { color: var(--bleu); }
+    .attente { background: var(--ocre-clair); } .attente > app-icone { color: var(--ocre-texte); }
+    .erreur-message { background: var(--rouge-clair); } .erreur-message > app-icone { color: var(--rouge-statut); }
+    .fermer { min-width: 44px; padding: 0; --encre: var(--texte); --fond-survol: rgba(22, 33, 28, .08); --fond-appui: rgba(22, 33, 28, .14); }
+    .dialogue { border: 0; border-radius: var(--rayon-bloc); padding: 20px; width: min(460px, calc(100% - 24px)); color: var(--texte);
+      box-shadow: 0 8px 24px rgba(22, 33, 28, .12); }
+    .dialogue::backdrop { background: rgba(22, 33, 28, .45); }
     .actions { justify-content: flex-end; margin-top: 16px; }
   `,
 })

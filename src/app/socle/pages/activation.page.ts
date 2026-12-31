@@ -37,11 +37,13 @@ import { accueilDuRole } from './connexion.page';
             <p class="aide">Maquette : aucun SMS ne part. Le message est dans la « Boîte d'envoi » de la barre de démo, qui joue le rôle de MessagePit.</p>
           }
           <form class="carte pile-petite" (ngSubmit)="verifier()" novalidate>
+            <div class="champ">
             <label for="code">Code reçu par SMS</label>
-            <input id="code" name="code" class="champ code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"
+            <input id="code" name="code" type="text" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"
               [(ngModel)]="code" [attr.aria-invalid]="!!erreur()" aria-describedby="code-aide code-err" />
             <span class="aide" id="code-aide">{{ essaisMax }} essais au maximum par code.</span>
             @if (erreur()) { <span id="code-err" class="erreur" role="alert" data-test="otp-erreur">{{ erreur() }}</span> }
+            </div>
             <button type="submit" class="btn btn-primaire btn-bloc">Vérifier</button>
           </form>
           <button type="button" class="btn btn-neutre" (click)="envoyer(true)" data-test="otp-renvoyer">Renvoyer un code</button>
@@ -52,7 +54,7 @@ import { accueilDuRole } from './connexion.page';
       }
     </div>
   `,
-  styles: `.code { font-size: 1.4rem; letter-spacing: .3em; max-width: 12em; }`,
+  styles: `.code { font-size: 1.375rem; letter-spacing: .3em; max-width: 12em; }`,
 })
 export class ActivationPage implements OnInit {
   private readonly comptes = inject(Comptes);
